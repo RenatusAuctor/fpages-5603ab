@@ -1,0 +1,735 @@
+<meta name="robots" content="noindex, nofollow">
+<title>lottery 통장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Sans+JP:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&family=Shippori+Mincho:wght@600;800&display=swap">
+<style>
+/* Layout: a bank passbook (通帳) page — printed ledger rows on tinted paper, dot-matrix figures, mincho headings, a hanko stamp for the day's verdict. One column, 680px. */
+:root {
+  --paper: #e9efea;       /* passbook paper, cool mint-grey */
+  --paper-2: #dde6e0;     /* printed band */
+  --sheet: #f4f7f3;       /* inner page */
+  --ink: #1b2547;         /* navy printing ink */
+  --ink-2: #57617c;       /* secondary ink */
+  --rule: #b3c4d6;        /* blue ledger rule */
+  --rule-2: #7d92b0;      /* heavy rule */
+  --stamp: #c7352b;       /* shuniku (vermilion seal) */
+  --up: #c7352b;          /* 한·일 관례: 오름 = 빨강 */
+  --down: #2551ad;        /* 내림 = 파랑 */
+  --amber: #9a6400;
+  --green: #2c7653;
+  --f-dot: "DotGothic16", "MS Gothic", "Osaka-Mono", monospace;
+  --f-head-ko: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
+  --f-head-ja: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --f-body-ko: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body-ja: "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1528; --paper-2: #161e36; --sheet: #121a30; --ink: #e3e8f4; --ink-2: #98a3bf;
+    --rule: #2a3757; --rule-2: #4a5b82; --stamp: #ef6a55; --up: #ff7e6b; --down: #86a8ff;
+    --amber: #e3ad4a; --green: #6fcf9d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1528; --paper-2: #161e36; --sheet: #121a30; --ink: #e3e8f4; --ink-2: #98a3bf;
+  --rule: #2a3757; --rule-2: #4a5b82; --stamp: #ef6a55; --up: #ff7e6b; --down: #86a8ff;
+  --amber: #e3ad4a; --green: #6fcf9d; color-scheme: dark;
+}
+
+html[data-lang="ko"] body [lang="ja"], html[data-lang="ja"] body [lang="ko"] { display: none !important; }
+html { --f-head: var(--f-head-ko); --f-body: var(--f-body-ko); }
+html[data-lang="ja"] { --f-head: var(--f-head-ja); --f-body: var(--f-body-ja); }
+body { background: var(--paper); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.7; }
+p { margin: 0; }
+a { color: var(--down); }
+:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+.dot { font-family: var(--f-dot); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.mut { color: var(--ink-2); }
+.sm { font-size: .84rem; }
+.up { color: var(--up); } .down { color: var(--down); }
+
+.book { max-width: 680px; margin: 0 auto; padding-inline: 16px; padding-block: 0 64px; }
+
+/* cover band */
+.cover { padding-block: 28px 18px; display: grid; gap: 14px; border-bottom: 3px double var(--rule-2); }
+.cover-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.issuer { font-family: var(--f-dot); font-size: .78rem; letter-spacing: .14em; color: var(--ink-2); }
+.tabs { display: flex; gap: 0; border: 1px solid var(--rule-2); }
+.tabs button { font: inherit; font-size: .82rem; padding: 3px 14px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; }
+.tabs button + button { border-left: 1px solid var(--rule-2); }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+h1 { margin: 0; font-family: var(--f-head); font-weight: 800; font-size: clamp(2rem, 8vw, 2.7rem); line-height: 1.1; letter-spacing: -.01em; text-wrap: balance; }
+h1 .name { font-family: var(--f-dot); font-weight: 400; letter-spacing: 0; margin-right: .25em; }
+.acct { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: .82rem; color: var(--ink-2); }
+.acct b { font-weight: 500; color: var(--ink); }
+
+/* balance */
+.balance { padding-block: 22px 18px; display: grid; gap: 10px; border-bottom: 1px solid var(--rule); }
+.lbl { font-size: .8rem; color: var(--ink-2); letter-spacing: .04em; }
+.big { font-family: var(--f-dot); font-size: clamp(2.6rem, 13vw, 4.1rem); line-height: 1; letter-spacing: -.01em; }
+.delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.delta .dot { font-size: 1.2rem; }
+.ledger3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); margin-top: 6px; }
+.ledger3 > div { padding: 8px 12px 9px; min-width: 0; }
+.ledger3 > div + div { border-left: 1px solid var(--rule); }
+.ledger3 .v { font-family: var(--f-dot); font-size: 1.15rem; }
+.fine { font-size: .76rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0 16px; }
+
+/* verdict with hanko */
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding-block: 22px; border-bottom: 3px double var(--rule-2); }
+.hanko { width: 84px; height: 84px; border-radius: 50%; border: 3px solid var(--stamp); color: var(--stamp); display: grid; place-items: center; text-align: center; transform: rotate(-9deg); font-family: var(--f-head); font-weight: 800; font-size: .95rem; line-height: 1.15; padding: 8px; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--stamp); opacity: .9; }
+.hanko.watch { border-color: var(--amber); color: var(--amber); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--amber); }
+.hanko.act { background: var(--stamp); color: var(--paper); box-shadow: none; }
+.hanko.stale { border-color: var(--ink-2); color: var(--ink-2); box-shadow: none; border-style: dashed; }
+.verdict h2 { margin: 0 0 4px; font-family: var(--f-head); font-weight: 800; font-size: 1.25rem; line-height: 1.35; text-wrap: balance; }
+.verdict .body { font-size: .93rem; display: grid; gap: 6px; }
+
+/* sections */
+section { padding-top: 34px; display: grid; gap: 14px; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; }
+.sh h2 { margin: 0; font-family: var(--f-head); font-weight: 800; font-size: 1.35rem; line-height: 1.3; text-wrap: balance; }
+.sh .aside { font-size: .78rem; color: var(--ink-2); }
+.note { font-size: .8rem; color: var(--ink-2); }
+
+/* position */
+.pos { display: grid; gap: 16px; }
+.pos-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.tk { font-family: var(--f-dot); font-size: 2.4rem; line-height: 1; }
+.tk-name { font-size: .85rem; color: var(--ink-2); margin-top: 4px; }
+.px { text-align: right; }
+.px > .dot { font-size: 1.9rem; line-height: 1; }
+.about { font-size: .92rem; }
+.rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+.rows > div { padding: 7px 10px 8px; border-bottom: 1px solid var(--rule); min-width: 0; }
+.rows > div:not(:nth-child(3n + 1)) { border-left: 1px solid var(--rule); }
+.rows dt { font-size: .74rem; color: var(--ink-2); }
+.rows dd { margin: 0; font-family: var(--f-dot); font-size: 1.05rem; }
+
+/* ruler gauge */
+.ruler-wrap { display: grid; gap: 4px; }
+.ruler-cap { font-size: .86rem; }
+.ruler { position: relative; height: 58px; margin-inline: 4px; }
+.ruler .scale { position: absolute; left: 0; right: 0; top: 24px; height: 14px; border-top: 1.5px solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 2%);
+  background-size: 100% 14px, 100% 7px; background-repeat: no-repeat; opacity: .75; }
+.ruler .end { position: absolute; top: 18px; width: 3px; height: 26px; }
+.ruler .end.l { left: 0; background: var(--down); } .ruler .end.r { right: 0; background: var(--amber); }
+.mark { position: absolute; transform: translateX(-50%); display: grid; justify-items: center; font-family: var(--f-dot); font-size: .78rem; white-space: nowrap; }
+.mark.now { top: 0; } .mark.now::after { content: ""; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid var(--stamp); margin-top: 1px; }
+.mark.now span { color: var(--stamp); }
+.mark.entry { top: 40px; } .mark.entry::before { content: ""; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid var(--ink-2); }
+.mark.entry span { color: var(--ink-2); }
+.ruler-ends { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; }
+.ruler-ends .dot { font-size: .95rem; }
+
+.chart { overflow-x: auto; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding-block: 6px; }
+.chart svg { display: block; width: 100%; min-width: 320px; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .76rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; border-top: 2px solid currentColor; margin-right: 6px; vertical-align: 4px; }
+.legend .dash i { border-top-style: dashed; }
+
+/* slots: 印鑑欄-like boxes */
+.slots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); border: 1px solid var(--rule-2); }
+.slot { aspect-ratio: 1; max-width: 100%; display: grid; place-items: center; font-family: var(--f-dot); font-size: .78rem; color: var(--ink-2); }
+.slot + .slot { border-left: 1px solid var(--rule); }
+.slot.full { color: var(--stamp); }
+.slot.full span { border: 1.5px solid var(--stamp); border-radius: 50%; width: 78%; aspect-ratio: 1; display: grid; place-items: center; transform: rotate(-8deg); }
+.cash-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cash-line .dot { font-size: 1.5rem; }
+
+/* passbook entry rows (news, calendar, trades) */
+.entries { list-style: none; margin: 0; padding: 0; }
+.entries li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.entries li:first-child { border-top: 1px solid var(--rule); }
+.entries .d { font-family: var(--f-dot); font-size: .95rem; line-height: 1.35; }
+.entries .d small { display: block; color: var(--ink-2); font-size: .72rem; }
+.entries .t { display: grid; gap: 6px; min-width: 0; }
+.kind { font-size: .72rem; letter-spacing: .06em; color: var(--ink-2); border: 1px solid var(--rule-2); padding: 0 6px; margin-right: 8px; white-space: nowrap; }
+.kind.hot { color: var(--stamp); border-color: var(--stamp); }
+.why { font-size: .86rem; color: var(--ink-2); }
+.why::before { content: "→ "; }
+.src { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .76rem; }
+.src a { text-decoration: none; border-bottom: 1px solid var(--rule-2); }
+.src a:hover { border-bottom-color: currentColor; }
+
+/* market indicators ledger */
+.mkt { border-top: 1px solid var(--rule); }
+.mrow { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 110px; grid-template-areas: "name val spark" "about about about"; gap: 4px 14px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
+.mrow .name { grid-area: name; font-weight: 700; font-size: .92rem; line-height: 1.35; }
+.mrow .name small { display: block; font-family: var(--f-dot); font-weight: 400; font-size: .74rem; color: var(--ink-2); }
+.mrow .val { grid-area: val; text-align: right; }
+.mrow .val .dot { font-size: 1.35rem; line-height: 1.1; display: block; }
+.mrow .val .chg { font-family: var(--f-dot); font-size: .76rem; color: var(--ink-2); }
+.mrow .spark { grid-area: spark; display: grid; gap: 3px; justify-items: end; }
+.mrow .spark svg { display: block; width: 110px; height: 30px; }
+.mrow .about { grid-area: about; font-size: .82rem; color: var(--ink-2); }
+.band { font-size: .72rem; border: 1px solid currentColor; padding: 0 6px; white-space: nowrap; color: var(--ink-2); }
+.band.warn { color: var(--amber); } .band.hot { color: var(--stamp); } .band.calm { color: var(--green); }
+.fng { position: relative; height: 10px; width: 110px; border: 1px solid var(--rule-2); background: linear-gradient(90deg, var(--down), transparent 40%, transparent 60%, var(--up)); }
+.fng i { position: absolute; top: -4px; width: 3px; height: 16px; background: var(--ink); transform: translateX(-50%); }
+
+/* rules */
+.rule { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.rule:first-child { border-top: 1px solid var(--rule); }
+.rule .n { font-family: var(--f-dot); font-size: 1.6rem; line-height: 1.1; color: var(--stamp); }
+.rule h3 { margin: 0 0 2px; font-size: .98rem; font-weight: 700; line-height: 1.45; }
+
+/* basics */
+details { border-bottom: 1px solid var(--rule); }
+details:first-of-type { border-top: 1px solid var(--rule); }
+summary { cursor: pointer; padding: 12px 0; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "＋"; font-family: var(--f-dot); color: var(--ink-2); }
+details[open] summary::after { content: "－"; }
+.dbody { padding: 0 0 16px; display: grid; gap: 10px; font-size: .92rem; }
+.dbody ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.gloss { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; }
+.gloss dt { font-weight: 700; } .gloss dd { margin: 0; }
+
+.market { font-size: .78rem; color: var(--ink-2); display: inline-flex; gap: 8px; align-items: center; }
+.market .led { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-2); }
+.market.open .led { background: var(--green); border-color: var(--green); }
+
+.caveat { display: grid; gap: 10px; font-size: .92rem; padding: 14px 16px; border: 1.5px solid var(--stamp); }
+.caveat p::before { content: "※ "; color: var(--stamp); }
+footer { margin-top: 34px; padding-top: 14px; border-top: 3px double var(--rule-2); font-size: .78rem; color: var(--ink-2); display: grid; gap: 4px; }
+
+@media (max-width: 560px) {
+  .ledger3 { grid-template-columns: minmax(0, 1fr); }
+  .ledger3 > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+  .rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rows > div:not(:nth-child(3n + 1)) { border-left: 0; }
+  .rows > div:nth-child(2n) { border-left: 1px solid var(--rule); }
+  .px { text-align: left; }
+  .mrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name val" "spark spark" "about about"; }
+  .mrow .spark { justify-items: start; grid-auto-flow: column; align-items: center; justify-content: start; gap: 10px; }
+  .gloss { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .gloss dd { margin-bottom: 8px; }
+  .hanko { width: 72px; height: 72px; font-size: .85rem; }
+}
+</style>
+
+<div class="book">
+  <header class="cover">
+    <div class="cover-top">
+      <span class="issuer">US EQUITIES · RULE-BASED LEDGER</span>
+      <div class="tabs" role="group" aria-label="Language">
+        <button type="button" id="btn-ko" data-set="ko">한국어</button>
+        <button type="button" id="btn-ja" data-set="ja">日本語</button>
+      </div>
+    </div>
+    <h1><span class="name">lottery</span><span lang="ko">미국 주식 통장</span><span lang="ja">米国株通帳</span></h1>
+    <div class="acct" id="acct"></div>
+  </header>
+
+  <div id="summary"></div>
+  <div id="signal"></div>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">가지고 있는 주식</span><span lang="ja">保有している株</span></h2><span id="market" class="market"></span></div>
+    <div id="positions"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">현금과 빈 자리</span><span lang="ja">現金と空き枠</span></h2></div>
+    <div id="cash" style="display:grid;gap:12px"></div>
+  </section>
+
+  <section id="news-sec">
+    <div class="sh"><h2><span lang="ko">보유 종목 뉴스</span><span lang="ja">保有銘柄のニュース</span></h2><span class="aside"><span lang="ko">최근 소식 요약</span><span lang="ja">最近の出来事の要約</span></span></div>
+    <ul class="entries" id="news"></ul>
+    <p class="note"><span lang="ko">영어 기사 제목과 요약문을 바탕으로 정리했습니다. 자세한 내용은 출처 링크(영어)에서 볼 수 있어요. 뉴스만 보고 사고팔지는 않습니다.</span><span lang="ja">英語の記事の見出しと要約をもとにまとめました。詳しくは出典リンク（英語）で読めます。ニュースだけを見て売買はしません。</span></p>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">세계 경제 뉴스</span><span lang="ja">世界経済のニュース</span></h2><span class="aside" id="world-asof"></span></div>
+    <ul class="entries" id="world"></ul>
+    <p class="note"><span lang="ko">미국 시장 전체에 영향을 주는 소식 5개를 영어 기사 제목과 요약문을 바탕으로 골랐습니다. 점검이 돌 때마다 새로 바뀝니다. 뉴스만 보고 사고팔지는 않습니다.</span><span lang="ja">米国市場全体に影響するニュースを5つ、英語の記事の見出しと要約をもとに選びました。点検のたびに入れ替わります。ニュースだけを見て売買はしません。</span></p>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">시장 지표</span><span lang="ja">市場の指標</span></h2><span class="aside"><span lang="ko">참고용 · 매매 규칙에는 쓰지 않음</span><span lang="ja">参考用・売買ルールには使わない</span></span></div>
+    <div class="mkt" id="macro"></div>
+    <p class="note"><span lang="ko">변화는 약 한 달(21거래일) 전과 비교한 값, 작은 그래프는 최근 약 3개월입니다. 이 숫자들이 움직여도 매도 규칙은 바뀌지 않습니다.</span><span lang="ja">変化は約1か月（21営業日）前との比較、小さいグラフは直近約3か月です。これらの数字が動いても売却ルールは変わりません。</span></p>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">다가오는 일정</span><span lang="ja">今後の予定</span></h2><span class="aside"><span lang="ko">날짜는 미국 기준 · 일본에선 그날 밤~다음 날 새벽</span><span lang="ja">日付は米国基準・日本ではその日の夜〜翌朝</span></span></div>
+    <ul class="entries" id="calendar"></ul>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">언제 파나요 — 규칙 세 가지</span><span lang="ja">いつ売る？ 三つのルール</span></h2></div>
+    <div id="rules"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">미국 주식 기본 상식</span><span lang="ja">米国株の基本</span></h2><span class="aside"><span lang="ko">눌러서 펼치기</span><span lang="ja">タップで開く</span></span></div>
+    <div id="basics"></div>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">매매 기록</span><span lang="ja">売買の記録</span></h2></div>
+    <ul class="entries" id="trades"></ul>
+  </section>
+
+  <section>
+    <div class="sh"><h2><span lang="ko">알고 있어야 할 위험</span><span lang="ja">知っておくべきリスク</span></h2></div>
+    <div class="caveat" id="notes"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const D = {"nick": "lottery", "generated": "2026-12-15T23:33+09:00", "asof": "2026-12-15", "intraday": true, "regime": false, "fx_now": 162.029, "macro": {"us10y": {"value": 4.875, "prev": 4.859, "m1": 5.154, "asof": "2026-12-15", "spark": [4.996, 5.006, 4.947, 4.998, 4.963, 4.968, 5.114, 5.162, 5.184, 5.24, 5.255, 5.293, 5.237, 5.277, 5.311, 5.269, 5.277, 5.231, 5.244, 5.24, 5.217, 5.19, 5.089, 5.098, 5.136, 5.117, 5.146, 4.953, 4.988, 4.986, 4.993, 5.045, 4.989, 4.929, 4.894, 4.952, 4.894, 4.837, 4.859, 4.864, 4.983, 4.998, 5.103, 5.154, 5.121, 5.103, 5.066, 5.052, 4.912, 4.918, 4.904, 4.848, 4.936, 4.923, 5.054, 5.076, 5.076, 5.022, 5.004, 5.004, 4.937, 4.929, 4.883, 4.859, 4.875]}, "wti": {"value": 76.56, "prev": 77.52, "m1": 88.56, "asof": "2026-12-15", "spark": [105.83, 102.43, 101.91, 100.3, 95.78, 94.59, 92.16, 94.61, 92.41, 92.6, 89.38, 90.42, 92.87, 91.11, 89.43, 89.44, 88.28, 91.49, 91.85, 93.74, 94.14, 95.09, 97.97, 101.41, 103.66, 101.79, 97.15, 99.47, 103.27, 101.76, 99.9, 102.78, 102.0, 104.12, 96.46, 96.09, 88.12, 90.52, 90.83, 86.85, 86.04, 86.53, 88.74, 88.56, 85.72, 86.01, 83.26, 83.21, 83.98, 80.17, 82.05, 83.68, 83.08, 82.4, 86.41, 86.99, 84.36, 83.15, 81.59, 82.29, 82.01, 81.91, 77.2, 77.52, 76.56]}, "vix": {"value": 23.45, "prev": 24.61, "m1": 22.91, "asof": "2026-12-15", "spark": [17.71, 15.44, 14.81, 14.87, 14.21, 15.18, 15.67, 14.87, 16.07, 16.04, 16.34, 16.39, 15.31, 15.52, 15.01, 15.08, 15.41, 14.84, 15.21, 15.27, 16.87, 16.46, 19.99, 18.44, 17.31, 16.68, 19.03, 19.45, 18.39, 17.52, 16.91, 17.2, 19.42, 21.15, 20.83, 16.61, 28.18, 25.64, 19.92, 19.46, 17.49, 18.7, 19.3, 22.91, 25.46, 24.56, 28.44, 35.89, 26.62, 26.36, 28.29, 26.8, 23.81, 21.96, 19.26, 18.38, 18.46, 21.67, 23.26, 21.83, 20.73, 26.23, 23.25, 24.61, 23.45]}, "usdjpy": {"value": 162.029, "prev": 161.41, "m1": 159.78, "asof": "2026-12-15", "spark": [155.266, 156.014, 156.129, 157.046, 157.369, 157.464, 158.265, 158.811, 157.463, 157.361, 157.404, 157.558, 157.927, 157.734, 157.963, 158.296, 158.06, 158.063, 158.203, 158.52, 158.322, 157.957, 158.143, 157.806, 158.523, 158.268, 158.132, 156.494, 156.83, 157.528, 157.993, 157.833, 157.804, 157.677, 157.915, 158.469, 158.357, 157.498, 158.292, 157.983, 158.705, 159.734, 159.875, 159.78, 159.523, 159.504, 159.381, 159.707, 158.931, 159.009, 159.262, 159.215, 159.281, 159.561, 159.611, 160.71, 160.578, 160.935, 160.74, 160.332, 160.734, 161.094, 161.56, 161.41, 162.029]}, "fng": {"value": 24.7, "prev": 23.9, "m1": 37.4, "rating": "extreme fear", "asof": "2026-12-15", "spark": [29.5, 28.5, 33.9, 35.2, 33.7, 34.5, 36.9, 32.4, 31.1, 30.3, 29.2, 38.2, 43.1, 47.0, 44.7, 39.2, 43.5, 45.2, 45.6, 28.8, 32.0, 18.2, 19.5, 28.7, 30.3, 20.0, 16.7, 29.8, 32.9, 34.4, 30.8, 26.3, 19.4, 23.5, 34.2, 20.0, 24.4, 31.5, 37.4, 35.9, 40.3, 37.4, 31.1, 26.0, 29.9, 15.9, 18.6, 14.9, 11.0, 20.9, 21.3, 29.5, 30.0, 32.5, 43.2, 41.9, 33.7, 31.3, 29.3, 27.9, 24.5, 27.8, 24.7, 24.7, 24.7]}}, "start_fx": 158.35, "start_jpy": 100000, "start_date": "2026-10-09", "cash_usd": 155.35, "cash_asof": "2026-11-03", "max_positions": 10, "rules": {"hardstop": 0.14, "trail": 0.25, "ext": 0.6, "watch": 0.05}, "positions": [{"ticker": "BB", "name": "BlackBerry Limited", "about_ko": null, "about_ja": null, "sector": "Technology", "exchange": "NYSE", "shares": 8, "entry": 10.78, "entry_date": "2026-12-03", "close": 11.0, "prev": 10.66, "peak": 11.12, "stop": 9.2708, "stop_kind": "hard", "overheat": 15.5032, "stop_gap": 0.1572, "heat_gap": 0.4094, "trigger": null, "sma20_now": 9.6895, "sma200_now": 7.7642, "earnings": "2026-12-18", "chart": {"dates": ["2026-06-11", "2026-06-12", "2026-06-15", "2026-06-16", "2026-06-17", "2026-06-18", "2026-06-22", "2026-06-23", "2026-06-24", "2026-06-25", "2026-06-26", "2026-06-29", "2026-06-30", "2026-07-01", "2026-07-02", "2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10", "2026-07-13", "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20", "2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21", "2026-08-24", "2026-08-25", "2026-08-26", "2026-08-27", "2026-08-28", "2026-08-31", "2026-09-01", "2026-09-02", "2026-09-03", "2026-09-04", "2026-09-08", "2026-09-09", "2026-09-10", "2026-09-11", "2026-09-14", "2026-09-15", "2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22", "2026-09-23", "2026-09-24", "2026-09-25", "2026-09-28", "2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13", "2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13", "2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14", "2026-12-15"], "close": [9.29, 9.19, 9.24, 9.17, 8.83, 8.38, 8.79, 8.82, 8.62, 10.34, 11.4, 12.48, 12.65, 12.81, 11.51, 11.38, 11.1, 11.12, 11.43, 10.97, 10.71, 11.01, 10.64, 9.16, 8.99, 8.83, 8.99, 8.95, 8.63, 8.54, 8.42, 8.09, 7.81, 8.44, 8.5, 8.52, 8.87, 8.73, 8.78, 8.98, 8.83, 8.98, 8.77, 8.99, 8.9, 8.73, 8.58, 8.34, 8.14, 8.04, 7.65, 7.79, 7.79, 8.65, 8.16, 8.15, 7.83, 7.61, 7.7, 7.7, 7.87, 7.75, 7.54, 7.67, 7.75, 7.8, 7.64, 7.94, 7.99, 8.53, 8.62, 8.38, 8.73, 8.21, 8.8, 8.72, 9.04, 9.18, 9.3, 9.08, 9.58, 8.77, 8.63, 8.91, 8.45, 8.47, 8.23, 8.7, 8.06, 8.16, 8.87, 9.41, 8.59, 8.92, 9.19, 9.55, 9.4, 9.19, 8.42, 8.02, 8.19, 8.76, 8.37, 8.74, 9.22, 9.14, 9.4, 9.12, 8.9, 8.77, 8.16, 8.56, 8.32, 7.77, 8.37, 8.41, 8.5, 9.05, 9.55, 10.04, 10.63, 10.83, 10.72, 10.24, 11.12, 10.72, 10.59, 10.55, 10.66, 11.0], "sma20": [8.34, 8.49, 8.643, 8.782, 8.913, 9.022, 9.129, 9.175, 9.185, 9.268, 9.399, 9.573, 9.72, 9.844, 9.911, 9.963, 10.047, 10.139, 10.268, 10.376, 10.447, 10.538, 10.608, 10.608, 10.616, 10.638, 10.648, 10.655, 10.655, 10.565, 10.416, 10.197, 9.955, 9.736, 9.586, 9.443, 9.331, 9.212, 9.079, 8.979, 8.885, 8.784, 8.69, 8.682, 8.677, 8.672, 8.652, 8.621, 8.597, 8.572, 8.533, 8.518, 8.517, 8.528, 8.511, 8.492, 8.44, 8.384, 8.33, 8.266, 8.218, 8.157, 8.095, 8.029, 7.972, 7.925, 7.878, 7.858, 7.851, 7.875, 7.924, 7.953, 8.0, 7.978, 8.01, 8.039, 8.099, 8.178, 8.258, 8.327, 8.412, 8.464, 8.518, 8.58, 8.615, 8.649, 8.678, 8.716, 8.72, 8.701, 8.714, 8.765, 8.758, 8.794, 8.813, 8.855, 8.872, 8.873, 8.829, 8.776, 8.706, 8.706, 8.693, 8.684, 8.723, 8.756, 8.815, 8.836, 8.878, 8.908, 8.873, 8.83, 8.817, 8.759, 8.718, 8.661, 8.616, 8.61, 8.666, 8.767, 8.889, 8.992, 9.11, 9.185, 9.28, 9.359, 9.419, 9.49, 9.578, 9.69]}}], "failed": [], "parking": [{"ticker": "CLIP", "name": "Global X 1-3 Month T-Bill ETF", "about_ko": "만기 1~3개월짜리 미국 단기 국채를 모아 담은 ETF. 가격이 거의 움직이지 않고 단기 국채 이자만큼 천천히 오른다. 쓸 곳이 없는 현금을 잠시 맡겨 두는 '파킹' 용도로 쓴다.", "about_ja": "満期1〜3か月の米国短期国債をまとめたETF。価格はほとんど動かず、短期国債の利息の分だけゆっくり上がる。使い道のない現金を一時的に置いておく「パーキング」用に使う。", "shares": 5, "entry": 100.6291, "entry_date": "2026-10-26", "close": 100.19}, {"ticker": "SPYM", "name": "SPDR Portfolio S&P 500 ETF", "about_ko": "미국 대형주 500개(S&P 500)를 그대로 담은 ETF. SPY와 같은 지수를 따르지만 1주 가격이 훨씬 싸서 소액으로도 살 수 있다. 영구 파킹의 '주식' 몫(1/3)으로 쓴다.", "about_ja": "米国の大型株500銘柄（S&P 500）をそのまま組み入れたETF。SPYと同じ指数に連動するが1株の価格がずっと安く、少額でも買える。永久パーキングの「株式」部分（1/3）として使う。", "shares": 3, "entry": 86.43, "entry_date": "2026-12-03", "close": 82.11}, {"ticker": "GLDM", "name": "GLDM", "about_ko": null, "about_ja": null, "shares": 3, "entry": 74.42, "entry_date": "2026-12-03", "close": 72.9}], "trades": [{"date": "2026-10-09", "ticker": "XP", "side": "buy", "shares": 2, "price": 31.74, "ko": "첫 주식. 규칙 계산값(자금 $631.53 ÷ 10자리 × 변동성 조정 0.85 ≈ 2주) 그대로 매수.", "ja": "初めての株。ルールの計算値（資金 $631.53 ÷ 10枠 × 値動き調整 0.85 ≈ 2株）どおりに購入。"}, {"date": "2026-10-13", "ticker": "SHOP", "side": "buy", "shares": 1, "price": 178.0, "ko": "10/13 아침 규칙 후보 1순위(거래대금 기준)로 떠서 매수. 규칙상 한 자리는 약 $63이지만 1주($178)를 샀다.", "ja": "10/13朝、ルールの候補1位（売買代金順）に出たので購入。ルール上の1枠は約63ドルだが、1株（178ドル）を買った。"}, {"date": "2026-10-26", "ticker": "XP", "side": "sell", "shares": 2, "price": 13.75, "ko": "손절 규칙(진입가 −14%)에 걸려 2주 전부 매도. 브라질 대선 충격으로 하루에 크게 떨어진 뒤라 손실이 기준보다 컸다(−56.7%, −$35.98).", "ja": "損切りルール（取得価格−14%）に該当し、2株すべて売却。ブラジル大統領選のショックで1日で大きく下がった後だったため、損失が基準より大きくなった（−56.7%、−35.98ドル）。"}, {"date": "2026-10-26", "ticker": "CLIP", "side": "buy", "shares": 3, "price": 100.81, "ko": "남은 현금으로 단기 국채 ETF를 3주 샀다(파킹). 규칙의 매도 기준과 빈 자리 계산에는 넣지 않고, 새 후보가 나오면 필요한 만큼 팔아 매수 자금으로 쓴다.", "ja": "残りの現金で短期国債ETFを3株購入（パーキング）。ルールの売却基準や空き枠の計算には含めず、新しい候補が出たら必要な分を売って購入資金にする。"}, {"date": "2026-11-03", "ticker": "SHOP", "side": "sell", "shares": 1, "price": 140.32, "ko": "실적 발표 날 주가가 크게 떨어진 장중에 1주 전부 매도. 그날 종가(142.57)도 손절선(153.08) 아래라 손절 규칙에 걸렸다. 실현손익 −$37.68(−21.2%).", "ja": "決算発表の日、株価が大きく下がった取引時間中に1株すべて売却。その日の終値（142.57）も損切りライン（153.08）を下回り、損切りルールに該当した。実現損益 −37.68ドル（−21.2%）。"}, {"date": "2026-11-03", "ticker": "CLIP", "side": "buy", "shares": 1, "price": 100.0865, "ko": "SHOP을 판 돈 일부로 단기 국채 ETF를 1주 더 샀다(파킹, 3주 → 4주). 남은 현금은 약 $155.", "ja": "SHOPの売却代金の一部で短期国債ETFを1株追加購入（パーキング、3株→4株）。残りの現金は約155ドル。"}], "notes": [{"ko": "급등 직후에 샀다. 매수 시점 주가가 20일 평균보다 39%, 200일 평균보다 72% 높았다. 이런 자리는 되돌림(하락)이 자주 나온다.", "ja": "急騰の直後に買った。購入時の株価は20日平均より39%、200日平均より72%高かった。こういう局面では反落がよく起きる。"}, {"ko": "XP 같은 금융 업종 종목은 이 규칙의 과거 성과 검증(백테스트)에 충분히 들어 있지 않았다. XP는 결국 손절 규칙으로 정리됐지만, 하루 만에 크게 떨어져 손실이 −14%보다 훨씬 커졌다. 손절선은 '그 가격에 팔린다'는 약속이 아니다.", "ja": "XPのような金融業の銘柄は、このルールの過去検証（バックテスト）に十分含まれていなかった。XPは最終的に損切りルールで手放したが、1日で大きく下がったため損失は−14%よりずっと大きくなった。損切りラインは「その価格で売れる」という約束ではない。"}, {"ko": "SHOP은 규칙이 고른 후보였지만, 한 자리 크기(약 $63)의 약 3배를 한 종목에 넣었다. 실적 발표 날 크게 떨어져 −$37.68로 정리됐고, 계좌 전체가 그만큼 크게 흔들렸다. 한 종목에 너무 많이 넣으면 이렇게 된다.", "ja": "SHOPはルールが選んだ候補だったが、1枠の大きさ（約63ドル）の約3倍を1銘柄に入れた。決算発表の日に大きく下がって−37.68ドルで手放し、口座全体もそれだけ大きく揺れた。1銘柄に入れすぎるとこうなる。"}], "news": [{"id": "BB-2026-12-15-fips-140-3-validation", "ticker": "BB", "date": "2026-12-15", "importance": "mid", "ko": "BlackBerry(BB)가 UEM 보안 업무 앱에 들어가는 암호화 기능에 대해 미국·캐나다 정부 보안 표준인 FIPS 140-3 인증을 받았습니다. 이번 인증에는 미국 국립표준기술연구소(NIST)의 양자내성 암호 알고리즘도 포함돼 있습니다. 정부와 규제 산업의 팀들이 스마트폰·태블릿에서 이메일·메신저·문서 등 업무 정보를 개인 앱과 분리된 보호 환경에서 다루는 데 쓰이는 기능입니다.", "ja": "BlackBerry（BB）は、UEMの安全な業務アプリに組み込まれた暗号化機能について、米国・カナダ政府のセキュリティ基準であるFIPS 140-3認証を取得しました。今回の認証には、米国国立標準技術研究所（NIST）の耐量子暗号アルゴリズムも含まれています。政府機関や規制業界のチームが、スマートフォンやタブレット上でメールやメッセージ、文書などの業務データを個人アプリと分離して保護するために使う機能です。", "why_ko": "정부와 규제 산업 대상 보안 제품 경쟁력과 관련된 소식으로, lottery 계좌가 보유한 BB의 사업 흐름을 파악하는 데 참고가 됩니다. 이 계좌는 이런 소식과 무관하게 매도 3기준만 따릅니다.", "why_ja": "政府機関や規制業界向けのセキュリティ製品の競争力に関わるニュースで、lotteryの口座が保有するBBの事業動向を把握する参考になります。この口座はこうしたニュースに関係なく売却3基準だけに従います。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/technology/ai/articles/blackberry-earns-fips-140-3-140000998.html?.tsrc=rss"}]}, {"id": "BB-2026-12-14-q3-earnings-preview", "ticker": "BB", "date": "2026-12-14", "importance": "mid", "ko": "BlackBerry(BB)가 3분기 실적 발표를 앞두고 야간 거래에서 소폭 올랐습니다. 시장에서는 12억 달러를 넘는 QNX 로열티 수주잔고와 양자내성 암호화·정부 사이버보안 수요가 성장 동력으로 주목받는 한편, 주가 수준(밸류에이션)과 정부 계약 시점에 대해서는 신중해야 한다는 의견도 나오고 있습니다.", "ja": "BlackBerry（BB）は第3四半期の決算発表を前に、時間外取引で小幅に上昇しました。市場では12億ドル超のQNXロイヤリティ受注残や耐量子暗号・政府向けサイバーセキュリティ需要が成長材料として注目される一方、株価水準や政府契約の時期には慎重さが必要との見方も出ています。", "why_ko": "실적 발표를 앞둔 lottery 계좌의 BB에 대한 기대 요인과 경계 요인이 함께 정리된 소식입니다. 이 계좌는 전망과 무관하게 매도 3기준만 따릅니다.", "why_ja": "決算発表を控えたlotteryの口座のBBについて、期待材料と注意点がまとまったニュースです。この口座は見通しに関係なく売却3基準だけに従います。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-ahead-q3-earnings-approach-125300736.html?.tsrc=rss"}, {"name": "Yahoo Finance (Stocktwits)", "link": "https://stocktwits.com/news-articles/markets/equity/bb-stock-qnx-retail-secure-communications-catalyst-q3-earnings/cN5vl59R9Ch?.tsrc=rss"}, {"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/earnings-preview-blackberry-stock-keep-175419837.html?.tsrc=rss"}]}, {"id": "BB-2026-12-11-rbc-q3-revenue", "ticker": "BB", "date": "2026-12-11", "importance": "mid", "ko": "RBC가 BlackBerry(BB)의 회계연도 3분기 매출이 월가 예상치를 소폭 웃돌 가능성이 높다고 전망했습니다. QNX 부문의 강세가 이번 분기 매출을 뒷받침할 것이라는 평가입니다.", "ja": "RBCは、BlackBerry（BB）の会計年度第3四半期の売上が市場予想をわずかに上回る可能性が高いと予測しました。QNX部門の好調が今回の売上を支えるとの見方です。", "why_ko": "lottery 계좌가 보유한 BB의 분기 실적 발표를 앞두고 나온 매출 전망 소식입니다. 이 계좌는 전망과 무관하게 매도 3기준만 따릅니다.", "why_ja": "lotteryの口座が保有するBBの四半期決算を前に出た売上見通しのニュースです。この口座は見通しに関係なく売却3基準だけに従います。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-likely-top-quarterly-revenue-144207665.html?.tsrc=rss"}]}, {"id": "BB-2026-12-10-valuation-after-rally", "ticker": "BB", "date": "2026-12-10", "importance": "low", "ko": "BlackBerry(BB)는 QNX 부문이 일본 파트너와 함께 일본 완성차 업체에 운전자 보조 소프트웨어를 공급하기로 하고, QNX 로열티 수주잔고가 12억 달러를 넘는 것으로 전해지며 다시 주목받고 있습니다. 주가는 2026년 연초 이후 약 193.5%(최근 90일 46.6%) 크게 올라, 이제는 기대감이 상당 부분 반영돼 현금흐름 등 기초 체력 대비 적정 수준에 도달했다는 평가가 나오고 있습니다.", "ja": "BlackBerry（BB）は、QNX部門が日本のパートナーとともに日本の自動車メーカー向け運転支援ソフトウェアの採用を決め、QNXのロイヤリティ受注残が12億ドル超と報じられたことで再び注目されています。株価は2026年年初来で約193.5%（直近90日で46.6%）上昇しており、期待がかなり織り込まれ、キャッシュフローなどの実力に対して妥当な水準に達しているとの見方が出ています。", "why_ko": "lottery 계좌가 보유한 BB가 올해 크게 오른 만큼, 시장에서 적정 가치 논란이 나오는 배경을 알아둘 만합니다. 이 계좌는 이런 평가와 무관하게 매도 3기준만 따릅니다.", "why_ja": "lotteryの口座が保有するBBが今年大きく上がった分、市場で株価水準の妥当性が議論されている背景を知る参考になります。この口座はこうした見方に関係なく売却3基準だけに従います。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-tsx-bb-looks-fully-171327926.html?.tsrc=rss"}, {"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-tsx-bb-stock-looks-151458153.html?.tsrc=rss"}]}, {"id": "BB-2026-12-09-arctic-wolf-stake", "ticker": "BB", "date": "2026-12-09", "importance": "mid", "ko": "사이버보안 기업 Arctic Wolf가 주요 경쟁사 9곳보다 빠르게 성장하자, BlackBerry(BB)가 보유한 Arctic Wolf 지분에 개인 투자자들의 관심이 모이고 있습니다. BlackBerry는 2025년 Cylance를 매각하면서 Arctic Wolf 주식 550만 주를 받았고, 정부 고객을 대상으로 해당 소프트웨어를 판매하는 역할도 유지하고 있습니다.", "ja": "サイバーセキュリティ企業のArctic Wolfが主要競合9社を上回る成長を見せたことで、BlackBerry（BB）が持つArctic Wolf株に個人投資家の注目が集まっています。BlackBerryは2025年にCylanceを売却した際にArctic Wolf株550万株を受け取り、政府向け顧客に同ソフトを販売する役割も続けています。", "why_ko": "lottery 계좌의 BB 주가 강세를 뒷받침하는 보유 지분 가치 관련 소식입니다.", "why_ja": "lotteryの口座のBBの株価上昇を支える、保有株式の価値に関するニュースです。", "sources": [{"name": "Yahoo Finance (Stocktwits)", "link": "https://stocktwits.com/news-articles/markets/equity/bb-stock-retail-blackberry-arctic-wolf-stake-cyber-firm-outgrows-top-rivals/cN5joYnR9vu?.tsrc=rss"}]}, {"id": "BB-2026-12-09-pre-earnings-rally", "ticker": "BB", "date": "2026-12-09", "importance": "mid", "ko": "시장 불안 속에서도 BlackBerry(BB) 주가가 화요일 하루 동안 8.59% 올라 11.12달러로 마감했습니다. 2027회계연도 3분기 실적 발표를 앞두고 투자자들이 미리 포지션을 잡는 움직임이 나타났다고 전해졌습니다.", "ja": "市場に不安定さが残るなか、BlackBerry（BB）の株価は火曜日に8.59%上昇し、11.12ドルで取引を終えました。2027会計年度第3四半期の決算発表を前に、投資家が事前にポジションを整える動きが出ていると報じられています。", "why_ko": "실적 발표를 앞두고 lottery 계좌의 BB 주가가 크게 움직이고 있어, 손절선이나 과열선과의 거리 변화를 지켜볼 배경 소식입니다.", "why_ja": "決算発表を前にlotteryの口座のBBの株価が大きく動いており、損切りラインや過熱ラインとの距離の変化を見る参考になります。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/investors-buying-blackberry-bb-shares-052927323.html?.tsrc=rss"}]}, {"id": "BB-2026-12-03-q3-earnings-date", "ticker": "BB", "date": "2026-12-03", "importance": "mid", "ko": "BlackBerry(BB)가 11월 30일로 끝난 2027회계연도 3분기 실적을 12월 17일(목) 미국 동부시간 오후 5시 30분에 발표한다고 밝혔습니다. 실적 발표와 함께 콘퍼런스콜과 웹캐스트도 진행할 예정입니다.", "ja": "BlackBerry（BB）は、11月30日に終わった2027会計年度第3四半期の決算を、12月17日（木）の米国東部時間午後5時30分に発表すると明らかにしました。決算発表にあわせて電話会議とライブ配信も行う予定です。", "why_ko": "실적 발표 전후에는 주가가 크게 움직이기 쉬워, lottery 계좌의 BB가 손절선이나 과열선에 가까워질 수 있는 일정입니다.", "why_ja": "決算発表の前後は株価が大きく動きやすいため、lotteryの口座のBBが損切りラインや過熱ラインに近づく可能性がある日程です。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-announce-fiscal-third-quarter-115800484.html?.tsrc=rss"}, {"name": "Stock Titan", "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNYlNyLWlURkVQYnUwSU5JUWFqelljdTg0NmF2Z1I0N1EwMWJaNV9CYzQ4LW51NTh1THh1T0lrWmt1djJrTXJXbHVMRmtWNUhaZHJjRDRWSmZYM2NqMUVEVGhGSHZDQndEeDFGd0JwbG1LTzhqb0xOV1NwdWt4NVQxaEdzcmV2SDY0ekJvYzJybC1nWVRhQmZaem52eHlsQUxQckRzcTNNZzJiaUFQckRoTmlLNA?oc=5"}, {"name": "Yahoo Finance (Barchart)", "link": "https://www.barchart.com/story/news/9231769/dear-blackberry-stock-fans-mark-your-calendars-for-december-17?.tsrc=rss"}]}, {"id": "BB-2026-12-03-japan-auto-qnx-win", "ticker": "BB", "date": "2026-12-03", "importance": "high", "ko": "BlackBerry가 일본의 주요 완성차 업체와 2027년 생산 차량에 자사 QNX 소프트웨어를 공급하는 계약을 따냈다고 보도됐습니다. QNX 수요 기대감이 이어지면서 BB 주가는 8거래일 연속 상승했습니다.", "ja": "BlackBerryは日本の大手自動車メーカーと、2027年生産車両に自社のQNXソフトウェアを採用する契約を獲得したと報じられました。QNXへの需要期待が続き、BBの株価は8営業日連続で上昇しました。", "why_ko": "lottery 계좌가 보유한 BB의 최근 상승 흐름을 이끌고 있는 핵심 사업 소식입니다.", "why_ja": "lotteryの口座が保有するBBの最近の上昇を支えている中心的な事業ニュースです。", "sources": [{"name": "Yahoo Finance", "link": "https://finance.yahoo.com/markets/stocks/articles/blackberry-stock-gets-2027-car-021150054.html?.tsrc=rss"}, {"name": "GuruFocus", "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPMldiVlI0VndmSVBCRXF3WERLdG54OGgzajQ0cFRwUmh5V0FBVlEzaEJnTy1PTEljVkg3blh2bkRZdEoxZHpGSHZoUTgzSFhEbjhSS0lUekoyeVFnRlFZUkZweW1NSjVYM2lPQ3RXcFA5cVJaZkw4aXllNEVHTFJrTDI0UFlsSHp5TjNna0dwbVlURm8xTWpYdlhlTnhoN2EzYzJwTG5rWQ?oc=5"}, {"name": "Simply Wall St", "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNVThyRl9vTExoZmNrVm9TbS13THBCM3YyVXNWM2x1Z1JHUGpzUV8wWW40eXNaRWFuM2J0cVJXSEd0NGJNVjZPY05uOFpNN19kV0l3a3lieG0yQXFnbXJNNzg2b185eUs2cnFfNTZsakd5dGN1OWpWWTB3YU5wTm85TzlqNXgtN2FpRkxTQUJKYmxrZm1tLWdteDhGaTRyZE56UVJmWDV3TnNjQ0RsdkhUbTRQTTlxNThYbFRmWGNoNGk2aFgwWFBLV3JR0gHPAUFVX3lxTE1BQVhySlJ3VXJPaVBvYVVLaXdYbEZGYTJqWEljcTA0RFNUbGYtc3Q2enJUUEthOEhoR3d6VnpoZU1PRjI4YlBkdXF0bkhjYjBzMzNaYnNkNDlROTRHVmdfR2xkNWE1cHFMM1VWTEVjQ1psWS1sV2puMEdqOW1lZjdabVhuajBsLVVTYUpqRWYxM2x1N0ZKWVpoVEJ1eTRqZE1MYnNpMTl1VW5jTVZxNU5kRzJIMlB5M2hkQWxWQUxNR01sbWZmYVJiX1IzU3lIWQ?oc=5"}, {"name": "Quiver Quantitative", "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbnZCS2Z6d3lmcFpPXzcyeWxUbmZkOW1RNnNVZmtUeklib2tZQzBXMEVEM1doZVRNUHl2cUFSRlA0cVZCQ0ViemJQaVp0bFdZWVRTZURpbWcyOVJKenJQNmt0TEJBUmkyaVlHcE96VlBWQTZMZEo0alpiVUdJd2FpOWZzTEdlRmxqOWtqZWtnVm1VZTE4aXRVeFFQb0llSVNmWDdRVEhaUG1LQQ?oc=5"}]}], "world": {"updated": "12/15 23:30", "items": [{"area": "data", "date": "2026-12-15", "hot": true, "ko": "미국의 11월 도매물가(생산자물가)가 연료비 하락 등으로 전월보다 0.1% 내렸습니다. 다만 식품과 에너지를 뺀 근원 도매물가는 0.4% 올라, 물가 압력이 완전히 가라앉지 않은 모습입니다.", "ja": "米国の11月の卸売物価は燃料費の低下などから前月比0.1%下がりました。ただし食品とエネルギーを除いたコア指数は0.4%上がっており、物価上昇の圧力は完全には収まっていません。", "why_ko": "물가 지표가 금리 전망과 미국 증시 분위기를 흔들 수 있어, lottery 계좌의 BB와 SPYM 흐름에 영향을 줍니다.", "why_ja": "物価指標は金利見通しと米国株全体のムードを動かすため、lotteryの口座のBBやSPYMの値動きに影響します。", "sources": [{"name": "CNBC", "link": "https://www.cnbc.com/2026/12/15/wholesale-prices-fell-0point1percent-in-november-but-core-excluding-food-and-energy-rose-0point4percent.html"}, {"name": "Barron's", "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPZnRiZWJFZ051c0FyTk16UjNDNFhBaUZVZ1dIR0hhakxGSXAyMFkycWtjWXdxYUtkMWF4OURSaVdqU0VKamFJYlBsa2dlTFdMUmtCVllxTWtqTGFmSjR6cHh5YUV6TWN1X2VnY0Vma1IxYURnR3REZmZ2Y3dUd1VsdWhDaV9rMnJs?oc=5"}]}, {"area": "rate", "date": "2026-12-15", "hot": true, "ko": "미국 연준(Fed)이 물가 우려 속에 올해 두 번째 금리 인상을 단행하고, 2027년에도 두 차례 추가 인상 가능성을 시사했습니다. 글로벌 중앙은행들도 금리 인상 기조를 보이고 있어 시장의 경계감이 이어지고 있습니다.", "ja": "米連邦準備制度理事会（FRB）はインフレ懸念を背景に今年2回目の利上げを行い、2027年にもさらに2回の利上げを見込んでいると伝えられました。世界の中央銀行も利上げ姿勢を強めており、市場の警戒感が続いています。", "why_ko": "금리가 높아지면 주식 전반과 금 가격에 부담이 되기 때문에, lottery 계좌가 약세장 규칙(신규 매수 중단)을 지키는 배경과 맞닿아 있습니다.", "why_ja": "金利上昇は株式全般や金価格の重荷になりやすく、lotteryの口座が弱気相場ルール（新規買い停止）を適用している背景ともつながります。", "sources": [{"name": "Nasdaq", "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNYjJ2NlRhMEQxcUhmODZGMm4xZ216OTFtbDVuZUJYX1pFVU1lcVdjV05BRGFXYXoxbFJGS0RSbUpkVHNRZTFKSElzdWdiT2JnT2dWM1doSjdwN0dDamJkand2Si1scURpQVdiRWNVcE9OeldmMXlEQTk4SXBwMmdwM205SVlJNFZ6U3pWUTFtLUJNbC02bHBWeG5PMS1hVFlSWmpoMVpXdFFxSFcyQnE1UG9YSHRFNUQ1QXdoZWt3?oc=5"}, {"name": "KOKI FOX 23", "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxONjZNSVVSTW9mNlRkdEgtSFRyMGF5N2Q0c194OHAwdlhCZ2ZicHBpcWlsdUlZc1JwekVHVmVyTzdITmtZakVvUFoyd3ZhTHAydjNraFpYMWZMb0NaRTlDX1NNOHJvbTBUQWEyZnVSSklINnZGbEkteWRoYTlMc2VYMHRQRDB5cXJHdHgyM2VTZ3BGaXZZdTlGcGFiVUNhM2E0TG5xYWtrTlNaVHdDdndPdg?oc=5"}]}, {"area": "index", "date": "2026-12-15", "ko": "전날 미국 S&P 500 지수가 1% 떨어졌지만, 오라클 실적 호조 이후 오늘 미국 주가지수 선물은 반등 흐름을 보였습니다. 이번 주에는 마이크론과 나이키의 실적 발표도 예정돼 있어 기술주와 증시 전반의 변동성이 커질 수 있습니다.", "ja": "前日の米国S&P500指数は1%下げましたが、オラクルの好決算を受けて今日の米株先物は反発の動きを見せました。今週はマイクロンやナイキの決算発表も控えており、ハイテク株や相場全体の値動きが大きくなりやすい週です。", "why_ko": "미국 증시 지수 흐름은 lottery 계좌의 파킹 자산인 SPYM 평가액과 약세장 지속 여부에 직접 연결됩니다.", "why_ja": "米国株指数の動きは、lotteryの口座のパーキング資産であるSPYMの評価額や弱気相場が続くかどうかに直結します。", "sources": [{"name": "Yahoo Finance", "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQcjNqTUV6SlZKV2lrVVlvdUszSjJpTzdCVkRjUUdNZTF0cERPek5aZS0wUkEwVWR1Rkd6YlpBVVdfcEdIX0FwQXlCQ0dlOE9nMVo1WjRxTEZNWEdkVURJZktRcng1U3lMSEx5cS14N1N5aDB5d0lEdFFsNmhYWlhkTUxUMGVFd3M3LW9SWVVFc1Nwa1JPWDlNdQ?oc=5"}, {"name": "Yahoo Finance", "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZ1JvOUdaRXpqcjQ4SUtaWGFmY3N4dmpsSFFGWlJaSlp4dEhQekVtSkVPVUR6V002VkhSM0xFN0lJakR0Z2JLOEgyVHUtMXc2SDE3ZUQzcXRsTmRFbDhnRnFhc3d5bmNVY1ZZTzZVMnNrSVBaRFd6SEpIY0dIVXJMbFlXYjU5SXFrV1hHcDFnb05TMGVT?oc=5"}, {"name": "StockTitan", "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNY01iS1JCVWVoeTRYZFlFdUpzNjNYMFJhSGNhN0xoalNzcDFaZmx0bzg1Z1g4VDdKakFnZUFCREduXy1hV0hPaEttdFRleEw4OTdqNU9FTFVMeHJSdnN1S0xnODd1dUxvc2ZTcDVvelNZZU13UmRkbTVWOVNZWXZLNWVSNzU?oc=5"}]}, {"area": "commodity", "date": "2026-12-15", "ko": "강달러와 연준 금리 인상 전망으로 약세를 보이던 금값이, 물가 지표 발표를 앞두고 미국 국채금리가 진정되면서 1% 반등했습니다.", "ja": "ドル高とFRBの利上げ見通しで軟調だった金価格が、物価指標の発表を前に米国債利回りが落ち着いたことで1%反発しました。", "why_ko": "lottery 계좌가 파킹 자산으로 보유 중인 금 ETF(GLDM) 가격에 바로 반영되는 움직임입니다.", "why_ja": "lotteryの口座がパーキング資産として保有する金ETF（GLDM）の価格に直接反映される動きです。", "sources": [{"name": "Reuters", "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQdjlDZGVwQXNYcTZPSVZkSldjRnhHclgtQ3FJOWJTTjdkUndZU1NDdUZ3SUxkUXNmUnREM0VlWjU5M1ctV3lRWDRtcldLMm5PSmVCVnhETTItZlFBTGx0b3ByYzU1WHRzZldCRlhva2tlMUZyRFh0QktjaWwtY0dSS1Jmdm9VclFnWE13Nm1uRDNaUnFh?oc=5"}, {"name": "Seeking Alpha", "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbEMtbk1mSi1CYVhrRWJWMWlkbzlzZE1OX0ZlSGEyR1Vnb1JGOVE4cWlyTnV1Z2lBZlNPb3ZlSlM4QzhhcjV6d3prdU1XNE5JQU9LWW44QWFTWF9QTHhTQUYzX0owOUY3Y2Z1M056TU1CeGE5TF9zV2hVdlM2bWc0ZFZCZFJMLTcta2dSMGlTbWxIQnpzR2NKZExMblFwVGxLVkxKUWtjallwaEZuVnM3MGZSTQ?oc=5"}]}, {"area": "fx", "date": "2026-12-15", "ko": "주요 중앙은행 결정을 앞두고 달러가 1년 만의 높은 수준을 유지하면서, 달러/엔 환율이 161엔대 후반에서 강세를 이어가고 있습니다. 일본 당국의 환율 개입 경계감과 미국 국채금리 움직임이 맞서고 있습니다.", "ja": "主要中央銀行の決定を前にドルが1年ぶりの高水準を保っており、ドル円相場は161円台後半で堅調に推移しています。日本の為替介入への警戒感と米国債利回りの動きが綱引き状態になっています。", "why_ko": "달러/엔 환율 변동은 달러로 투자하는 lottery 계좌의 엔화 환산 평가액에 바로 영향을 줍니다.", "why_ja": "ドル円相場の変動は、ドル建てで運用するlotteryの口座の円換算評価額に直接影響します。", "sources": [{"name": "BigGo Finance", "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE01blgzTnk4QlFSYXVtZ2hrZEl5MWU0TzBPSHV0dmEycDZJekJia0tKS3EtM1h2ZDlWT3cxWldRVFo3dDVvV0hoczJ2UjFFWWxmX3hlQkJKRUdjY1NsbGc5OUwyeWFCcGVGcWhreWxDLUlMU1pFblE?oc=5"}, {"name": "BusinessToday Malaysia", "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOWGZZUEJ0UVpqeUc2Q2hzTUo1WjhickxaUkZTRUFvV2I2ZWNUMzY5T1lhR3N1NC1ZT05XTG9wRE5TQjZkZ3dMZWVRRS0zcVhJQWZxWlhVNmdrVGN1SmtBX3ZxMFpPelg2Y0g2aXZsU0RiRl84VFZEeGRic0txa05DUjRvTmxMUDg1ZkxUVjVoZUVqSU1obmtkOEhRVkQ5cGFnTkpBUnhYNzBKUQ?oc=5"}]}]}};
+
+const L = (ko, ja) => `<span lang="ko">${ko}</span><span lang="ja">${ja ?? ko}</span>`;
+const usd = (v, d = 2) => v == null ? "—" : "$" + v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const yen = v => v == null ? "—" : "¥" + Math.round(v).toLocaleString("ja-JP");
+const pct = (v, d = 1) => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+const sgnYen = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "±") + "¥" + Math.abs(Math.round(v)).toLocaleString("ja-JP");
+const sgnUsd = v => v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "±") + usd(Math.abs(v));
+const cls = v => v > 0 ? "up" : v < 0 ? "down" : "";
+const arrow = v => v > 0 ? "▲" : v < 0 ? "▼" : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = s => { const [y, m, d] = s.split("-").map(Number); return { y, m, d }; };
+const WD_KO = ["일", "월", "화", "수", "목", "금", "토"], WD_JA = ["日", "月", "火", "水", "木", "金", "土"];
+const dcell = s => { const { y, m, d } = md(s); const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `<span class="d">${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")} ${L(WD_KO[w], WD_JA[w])}<small>${y}</small></span>`; };
+
+/* ---------- language ---------- */
+function setLang(lang) {
+  document.documentElement.dataset.lang = lang;
+  document.documentElement.lang = lang;
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-pressed", String(b.dataset.set === lang));
+  document.title = lang === "ja" ? "lottery 通帳" : "lottery 통장";
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+}
+function initialLang() {
+  const h = location.hash.replace("#", "");
+  if (h === "ko" || h === "ja") return h;
+  try { const s = localStorage.getItem("lang"); if (s === "ko" || s === "ja") return s; } catch (e) {}
+  return (navigator.language || "").toLowerCase().startsWith("ja") ? "ja" : "ko";
+}
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.set)));
+window.addEventListener("hashchange", () => { const h = location.hash.replace("#", ""); if (h === "ko" || h === "ja") setLang(h); });
+setLang(initialLang());
+
+/* ---------- market clock (live, independent of data) ---------- */
+const HOLIDAYS = [
+  ["2026-11-26", "추수감사절 — 휴장", "感謝祭 — 休場"],
+  ["2026-11-27", "추수감사절 다음 날 — 일찍 마감(뉴욕 13시)", "感謝祭の翌日 — 短縮取引（NY 13時まで）"],
+  ["2026-12-24", "크리스마스이브 — 일찍 마감(뉴욕 13시)", "クリスマスイブ — 短縮取引（NY 13時まで）"],
+  ["2026-12-25", "크리스마스 — 휴장", "クリスマス — 休場"],
+  ["2027-01-01", "새해 첫날 — 휴장", "元日 — 休場"],
+  ["2027-01-18", "마틴 루서 킹 데이 — 휴장", "キング牧師記念日 — 休場"],
+  ["2027-02-15", "대통령의 날 — 휴장", "大統領の日 — 休場"],
+  ["2027-03-26", "성금요일 — 휴장", "聖金曜日 — 休場"],
+  ["2027-05-31", "현충일(메모리얼 데이) — 휴장", "戦没将兵追悼記念日 — 休場"],
+  ["2027-06-18", "준틴스 대체 휴일 — 휴장", "ジューンティーンス振替 — 休場"],
+  ["2027-07-05", "독립기념일 대체 휴일 — 휴장", "独立記念日振替 — 休場"],
+];
+const FULL_CLOSED = new Set(HOLIDAYS.filter(h => h[1].includes("휴장")).map(h => h[0]));
+const DST = [
+  ["2026-11-01", "미국 서머타임 종료 → 장 시간이 일본 시간 23:30~06:00으로 1시간 늦어짐", "米国サマータイム終了 → 取引時間が日本時間 23:30〜6:00 に1時間遅くなる"],
+  ["2027-03-14", "미국 서머타임 시작 → 장 시간이 일본 시간 22:30~05:00으로 1시간 빨라짐", "米国サマータイム開始 → 取引時間が日本時間 22:30〜5:00 に1時間早くなる"],
+  ["2027-11-07", "미국 서머타임 종료 → 일본 시간 23:30~06:00", "米国サマータイム終了 → 日本時間 23:30〜6:00"],
+];
+function nyParts(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", timeZoneName: "shortOffset" })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  const off = parseInt((p.timeZoneName.match(/GMT([+-]\d+)/) || [0, -5])[1], 10);
+  return { date: `${p.year}-${p.month}-${p.day}`, wd: p.weekday, min: +p.hour * 60 + +p.minute, off };
+}
+function jstHours(off) { const o = 9 * 60 + (9 - off) * 60 + 30, c = 16 * 60 + (9 - off) * 60;
+  const f = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; return [f(o), f(c)]; }
+function renderMarket() {
+  const n = nyParts(), [o, c] = jstHours(n.off);
+  const open = !["Sat", "Sun"].includes(n.wd) && !FULL_CLOSED.has(n.date) && n.min >= 570 && n.min < 960;
+  const el = document.getElementById("market");
+  el.className = "market" + (open ? " open" : "");
+  el.innerHTML = `<span class="led"></span>` + (open
+    ? L(`미국 시장 열림 · 일본 ${o}–${c}`, `米国市場 取引中 · 日本時間 ${o}–${c}`)
+    : L(`미국 시장 닫힘 · 일본 ${o}–${c}에 열림`, `米国市場 休み · 日本時間 ${o}–${c}`));
+}
+renderMarket(); setInterval(renderMarket, 60000);
+
+/* ---------- data-driven sections ---------- */
+function render() {
+  if (!D) { document.getElementById("summary").innerHTML = `<p class="balance">${L("데이터가 아직 없습니다.", "データがまだありません。")}</p>`; return; }
+  const P = D.positions;
+  const PK = D.parking || [];
+  const parkVal = PK.reduce((s, p) => s + p.close * p.shares, 0);
+  const val = P.reduce((s, p) => s + p.close * p.shares, 0);
+  const totalUsd = val + parkVal + D.cash_usd;
+  const startUsd = D.start_jpy / D.start_fx;
+  const nowJpy = D.fx_now ? totalUsd * D.fx_now : null;
+  const diffJpy = nowJpy == null ? null : nowJpy - D.start_jpy;
+  const showGain = diffJpy != null && diffJpy >= 0;   // 원금 미만이면 원금 대비 손익 표시는 숨긴다
+  const stockFx = (totalUsd - startUsd) * D.start_fx;
+  const fxFx = D.fx_now ? totalUsd * (D.fx_now - D.start_fx) : null;
+  const gen = new Date(D.generated);
+  const genTxt = gen.toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const stale = (Date.now() - gen.getTime()) > 4 * 864e5;
+
+  document.getElementById("acct").innerHTML = `
+    <span>${L("명의", "名義")} <b>lottery</b></span>
+    <span>${L("개설", "開設")} <b class="dot">${D.start_date.replaceAll("-", ".")}</b></span>
+    <span>${L("처음 넣은 돈", "元手")} <b class="dot">${yen(D.start_jpy)}</b></span>
+    <span>${L("갱신", "更新")} <b class="dot">${genTxt}</b> JST</span>`;
+
+  document.getElementById("summary").innerHTML = `
+    <div class="balance">
+      <div class="lbl">${L("지금 잔액 — 주식과 현금을 엔으로 환산", "差引残高 — 株と現金の円換算")}</div>
+      <div class="big">${yen(nowJpy)}</div>
+      ${showGain ? `<div class="delta">
+        <span class="dot ${cls(diffJpy)}">${arrow(diffJpy)} ${sgnYen(diffJpy)} (${pct(diffJpy / D.start_jpy, 2)})</span>
+        <span class="sm mut">${L(`처음 넣은 ${yen(D.start_jpy)} 대비`, `元手 ${yen(D.start_jpy)} と比べて`)}</span>
+      </div>` : ""}
+      <div class="ledger3"${showGain ? "" : ` style="grid-template-columns:minmax(0, 1fr)"`}>
+        ${showGain ? `<div><div class="lbl">${L("주가가 움직여서", "株価の動きで")}</div><div class="v ${cls(stockFx)}">${sgnYen(stockFx)}</div></div>
+        <div><div class="lbl">${L("환율이 움직여서", "為替の動きで")}</div><div class="v ${cls(fxFx)}">${sgnYen(fxFx)}</div></div>` : ""}
+        <div><div class="lbl">${L("달러 기준 합계", "ドル建て合計")}</div><div class="v">${usd(totalUsd)}</div></div>
+      </div>
+      <div class="fine">
+        <span>${L(`1달러 = ${D.fx_now ?? "—"}엔 (살 때 ${D.start_fx}엔)`, `1ドル＝${D.fx_now ?? "—"}円（購入時 ${D.start_fx}円）`)}</span>
+        <span>${L(`가격 기준일 ${D.asof}${D.intraday ? " · 장중 가격(확정 아님)" : " · 미국 종가"}`, `価格基準日 ${D.asof}${D.intraday ? " · 取引時間中（未確定）" : " · 米国終値"}`)}</span>
+        <span>${L("수수료·세금 미반영", "手数料・税金は未反映")}</span>
+      </div>
+    </div>`;
+
+  /* verdict */
+  let kind = "ok", stamp = L("이상<br>없음", "異常<br>なし"), title = L("오늘 할 일은 없습니다", "今日やることはありません"),
+    body = L("모든 주식이 매도선과 과열선 사이에 있습니다. 그대로 두면 됩니다. 매일 볼 필요도 없어요.", "すべての株が売却ラインと過熱ラインの間にあります。そのままで大丈夫。毎日見る必要もありません。");
+  const hit = P.filter(p => p.trigger);
+  const near = P.filter(p => !p.trigger && ((p.stop_gap ?? 1) < D.rules.watch || (p.heat_gap ?? 1) < D.rules.watch));
+  if (!P.length && !D.failed.length) {
+    body = L("지금 가진 주식이 없어서 팔 것도 없습니다. 돈은 현금과 파킹(단기 국채 ETF)으로 쉬고 있고, 규칙에 맞는 새 후보가 나오면 빈 칸에 삽니다.", "いま持っている株がないので、売るものもありません。お金は現金とパーキング（短期国債ETF）で休ませていて、ルールに合う新しい候補が出たら空き枠で買います。");
+  }
+  if (hit.length) {
+    kind = "act"; stamp = L("매도", "売り");
+    title = L("규칙상 팔 차례인 주식이 있습니다", "ルール上、売るタイミングの株があります");
+    body = hit.map(p => p.trigger === "stop"
+      ? L(`<b>${p.ticker}</b> — 매도선 ${usd(p.stop)} 아래로 내려왔습니다. 손실을 더 키우지 않도록 다음 미국 장에서 팝니다.`, `<b>${p.ticker}</b> — 売却ライン ${usd(p.stop)} を下回りました。損失を広げないよう次の米国市場で売ります。`)
+      : L(`<b>${p.ticker}</b> — 과열선 ${usd(p.overheat)}을 넘었습니다. 너무 빨리 올라서 이익을 확정하도록 다음 미국 장에서 팝니다.`, `<b>${p.ticker}</b> — 過熱ライン ${usd(p.overheat)} を超えました。上がりすぎなので利益確定のため次の米国市場で売ります。`)).map(s => `<p>${s}</p>`).join("");
+  } else if (near.length) {
+    kind = "watch"; stamp = L("주의", "注意");
+    title = L("기준선 근처지만, 아직 할 일은 없습니다", "ラインの近く。でもまだ何もしません");
+    body = near.map(p => `<p>${(p.stop_gap ?? 1) < D.rules.watch
+      ? L(`<b>${p.ticker}</b> — ${pct(p.stop_gap)} 더 내리면 매도선입니다.`, `<b>${p.ticker}</b> — あと ${pct(p.stop_gap)} 下がると売却ラインです。`)
+      : L(`<b>${p.ticker}</b> — ${pct(p.heat_gap)} 더 오르면 과열선입니다.`, `<b>${p.ticker}</b> — あと ${pct(p.heat_gap)} 上がると過熱ラインです。`)}</p>`).join("")
+      + `<p>${L("가까워졌다고 미리 팔지는 않습니다. 실제로 선을 넘을 때만 팝니다.", "近づいただけで先に売ることはしません。実際にラインを越えたときだけ売ります。")}</p>`;
+  } else body = `<p>${body}</p>`;
+  if (stale) { kind = "stale"; stamp = L("갱신<br>지연", "更新<br>遅延"); title = L("갱신이 며칠째 멈춰 있습니다", "更新が数日止まっています"); body = `<p>${L("아래 숫자가 오래된 것일 수 있습니다. 페이지를 만든 사람에게 알려 주세요.", "下の数字は古い可能性があります。このページを作った人に知らせてください。")}</p>`; }
+  const regime = D.regime === false
+    ? L("미국 시장 전체가 약세(S&P 500이 200일 평균 아래)입니다. 새로 사지 않고, 가진 주식은 규칙대로 관리합니다.", "米国市場全体が弱気（S&P 500 が200日平均の下）。新しくは買わず、持っている株はルールどおり管理します。")
+    : D.regime === true ? L("미국 시장 전체 날씨는 맑음(S&P 500이 200일 평균 위). 새로 살 수 있는 상태입니다.", "米国市場全体の天気は晴れ（S&P 500 が200日平均の上）。新しく買える状態です。") : "";
+  document.getElementById("signal").innerHTML = `<div class="verdict" role="status">
+    <div class="hanko ${kind}" aria-hidden="true">${stamp}</div>
+    <div><h2>${title}</h2><div class="body">${body}${regime ? `<p class="sm mut">${regime}</p>` : ""}</div></div></div>`;
+
+  /* positions */
+  document.getElementById("positions").innerHTML = (P.length ? "" : `<p class="note">${L("지금 가진 주식은 없습니다. 파킹 자산은 아래 '현금과 빈 자리'에 있습니다.", "いま持っている株はありません。パーキング資産は下の「現金と空き枠」にあります。")}</p>`) + P.map(p => {
+    const day = p.prev ? p.close / p.prev - 1 : null;
+    const pnl = (p.close - p.entry) * p.shares, pnlPct = p.close / p.entry - 1;
+    return `<article class="pos">
+      <div class="pos-head">
+        <div><div class="tk">${p.ticker}</div><div class="tk-name">${esc(p.name)}${p.exchange ? " · " + esc(p.exchange) : ""}</div></div>
+        <div class="px"><div class="dot">${usd(p.close)}</div><div class="sm"><span class="dot ${cls(day)}">${arrow(day)} ${pct(day, 2)}</span> <span class="mut">${L("전날 대비", "前日比")}</span></div></div>
+      </div>
+      ${p.about_ko ? `<p class="about">${L(esc(p.about_ko), esc(p.about_ja))}</p>` : ""}
+      <dl class="rows">
+        <div><dt>${L("수량", "株数")}</dt><dd>${p.shares}${L("주", "株")}</dd></div>
+        <div><dt>${L("산 가격", "買値")}</dt><dd>${usd(p.entry)}</dd></div>
+        <div><dt>${L("지금 가치", "評価額")}</dt><dd>${usd(p.close * p.shares)}</dd></div>
+        <div><dt>${L("손익", "損益")}</dt><dd class="${cls(pnl)}">${sgnUsd(pnl)} ${pct(pnlPct)}</dd></div>
+        <div><dt>${L("산 날", "購入日")}</dt><dd>${p.entry_date.replaceAll("-", ".")}</dd></div>
+        <div><dt>${L("다음 실적 발표", "次の決算発表")}</dt><dd>${p.earnings ? p.earnings.replaceAll("-", ".") : "—"}</dd></div>
+      </dl>
+      ${ruler(p)}
+      <div class="chart">${chart(p)}</div>
+      <div class="legend">
+        <span style="color:var(--ink)"><i></i>${L("주가(종가)", "株価（終値）")}</span><span class="dash"><i></i>${L("20일 평균선", "20日平均線")}</span>
+        <span class="dash" style="color:var(--down)"><i></i>${L("매도선", "売却ライン")}</span><span class="dash" style="color:var(--amber)"><i></i>${L("과열선", "過熱ライン")}</span>
+        <span style="color:var(--stamp)">● ${L("산 날", "購入日")}</span>
+      </div>
+    </article>`;
+  }).join("") + (D.failed.length ? `<p class="note">${L(`가격을 못 불러온 종목: ${D.failed.join(", ")}`, `価格を取得できなかった銘柄：${D.failed.join(", ")}`)}</p>` : "");
+
+  /* cash & slots */
+  const tickers = P.map(p => p.ticker).concat(D.failed), slots = D.max_positions;
+  document.getElementById("cash").innerHTML = `
+    <div class="cash-line"><span class="lbl">${L(`현금 (${D.cash_asof} 기록)`, `現金（${D.cash_asof} 時点の記録）`)}</span><span class="dot">${usd(D.cash_usd)}</span></div>
+    ${PK.map(p => `<div class="cash-line"><span class="lbl">${L(`파킹 · ${esc(p.ticker)} ${p.shares}주 (${esc(p.name)})`, `パーキング · ${esc(p.ticker)} ${p.shares}株（${esc(p.name)}）`)}</span><span class="dot">${usd(p.close * p.shares)}</span></div>
+    <p class="sm">${L(`${p.about_ko ? esc(p.about_ko) + " " : ""}매수가 ${usd(p.entry)} → 최근 종가 ${usd(p.close)}. 칸(자리)을 차지하지 않고 매도 규칙도 적용하지 않습니다. 새 후보가 나오면 필요한 만큼 팔아 매수 자금으로 씁니다.`, `${p.about_ja ? esc(p.about_ja) + " " : ""}購入価格 ${usd(p.entry)} → 直近の終値 ${usd(p.close)}。枠を使わず、売却ルールも適用しません。新しい候補が出たら必要な分を売って購入資金にします。`)}</p>`).join("")}
+    <div class="slots" aria-label="${tickers.length}/${slots}">${Array.from({ length: slots }, (_, i) => i < tickers.length
+      ? `<div class="slot full"><span>${tickers[i]}</span></div>` : `<div class="slot">${i + 1}</div>`).join("")}</div>
+    <p class="sm">${L(`돈을 ${slots}칸으로 나눠 한 칸에 한 종목씩 삽니다. 지금 ${tickers.length}칸 사용, ${slots - tickers.length}칸 비어 있음. 조건에 맞는 후보가 나오면 빈 칸에 새로 삽니다.`, `資金を${slots}枠に分け、1枠に1銘柄ずつ買います。いま${tickers.length}枠使用、${slots - tickers.length}枠が空き。条件に合う候補が出たら空き枠で買います。`)}</p>`;
+
+  renderNews();
+  renderWorld();
+  renderMacro(totalUsd);
+
+  /* calendar */
+  const today = nyParts().date, horizon = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
+  const ev = [];
+  for (const p of P) if (p.earnings && p.earnings >= today)
+    ev.push([p.earnings, `<span><span class="kind hot">${L("실적", "決算")}</span>${L(`${p.ticker} 실적 발표. 이날 전후로 주가가 10% 넘게 움직이는 일이 흔합니다.`, `${p.ticker} の決算発表。この前後で株価が10%以上動くことはよくあります。`)}</span>`]);
+  for (const [d, ko, ja] of DST) if (d >= today && d <= horizon) ev.push([d, `<span><span class="kind">${L("시간", "時間")}</span>${L(ko, ja)}</span>`]);
+  for (const [d, ko, ja] of HOLIDAYS) if (d >= today && d <= horizon) ev.push([d, `<span><span class="kind">${L("휴장", "休場")}</span>${L(ko, ja)}</span>`]);
+  ev.sort((a, b) => a[0] < b[0] ? -1 : 1);
+  document.getElementById("calendar").innerHTML = ev.length
+    ? ev.map(([d, t]) => `<li>${dcell(d)}<div class="t">${t}</div></li>`).join("")
+    : `<li><span class="d">—</span><div class="t">${L("120일 안에 예정된 일정이 없습니다.", "120日以内の予定はありません。")}</div></li>`;
+
+  /* rules */
+  const R = D.rules, x = P[0];
+  const ex = f => x ? f() : "";  // 보유 주식이 없으면 예시 문장을 건너뛴다(x.ticker를 읽기 전에 막음)
+  document.getElementById("rules").innerHTML = `
+    <div class="rule"><span class="n">1</span><div><h3>${L(`손절 — 산 가격보다 ${Math.round(R.hardstop * 100)}% 내려가면 판다`, `損切り — 買値から ${Math.round(R.hardstop * 100)}% 下がったら売る`)}</h3>
+      <p class="sm">${L("손실이 작을 때 끊어서 큰 손실을 막습니다.", "損失が小さいうちに切って、大きな損を防ぎます。")}${ex(() => L(` ${x.ticker}라면 ${usd(x.entry * (1 - R.hardstop))} 아래.`, ` ${x.ticker} なら ${usd(x.entry * (1 - R.hardstop))} 未満。`))}</p></div></div>
+    <div class="rule"><span class="n">2</span><div><h3>${L(`추적 손절 — 산 뒤 가장 높았던 가격에서 ${Math.round(R.trail * 100)}% 내려가면 판다`, `トレーリング損切り — 購入後の最高値から ${Math.round(R.trail * 100)}% 下がったら売る`)}</h3>
+      <p class="sm">${L("주가가 오르면 매도선도 따라 올라가 번 돈의 일부를 지킵니다. 1과 2 중 더 높은 선이 실제 매도선입니다.", "株価が上がると売却ラインも上がり、利益の一部を守ります。1と2のうち高いほうが実際の売却ラインです。")}${ex(() => L(` ${x.ticker}의 지금 매도선은 ${usd(x.stop)}(${x.stop_kind === "trail" ? "2" : "1"} 기준).`, ` ${x.ticker} のいまの売却ラインは ${usd(x.stop)}（${x.stop_kind === "trail" ? "2" : "1"} が基準）。`))}</p></div></div>
+    <div class="rule"><span class="n">3</span><div><h3>${L(`과열 익절 — 20일 평균선보다 ${Math.round(R.ext * 100)}% 넘게 오르면 판다`, `過熱利確 — 20日平均線より ${Math.round(R.ext * 100)}% 以上高くなったら売る`)}</h3>
+      <p class="sm">${L("너무 빨리 오른 주가는 되돌아오기 쉬워서 그 전에 이익을 확정합니다.", "急に上がりすぎた株は戻りやすいので、その前に利益を確定します。")}${ex(() => L(` ${x.ticker}의 지금 과열선은 ${usd(x.overheat)}.`, ` ${x.ticker} のいまの過熱ラインは ${usd(x.overheat)}。`))}</p></div></div>
+    <p class="note" style="padding-top:10px">${L("판정은 하루 한 번, 미국 장이 끝난 가격(종가)으로 합니다. 장중에 잠깐 선을 넘은 것은 세지 않습니다. 이 세 가지 말고는 팔지 않습니다.", "判定は1日1回、米国市場の終値で行います。取引中に一瞬ラインを越えただけでは数えません。この三つ以外では売りません。")}</p>`;
+
+  /* trades */
+  document.getElementById("trades").innerHTML = D.trades.slice().reverse().map(t => `
+    <li>${dcell(t.date)}<div class="t">
+      <span><span class="kind ${t.side === "buy" ? "" : "hot"}">${t.side === "buy" ? L("매수", "購入") : L("매도", "売却")}</span><b class="dot">${t.ticker}</b> · <span class="dot">${t.shares}${L("주", "株")} @ ${usd(t.price)}</span></span>
+      <span class="sm mut">${L(esc(t.ko), esc(t.ja))}</span></div></li>`).join("");
+
+  /* notes */
+  document.getElementById("notes").innerHTML = D.notes.map(n => `<p>${L(esc(n.ko), esc(n.ja))}</p>`).join("")
+    + `<p>${L("이 규칙의 성과는 과거 데이터로 시험한 결과일 뿐, 앞으로도 이익이 난다는 보장은 없습니다. 잃어도 괜찮은 돈으로만 합니다.", "このルールの成績は過去のデータで試した結果にすぎず、今後も利益が出る保証はありません。失っても困らないお金だけで行います。")}</p>`;
+
+  document.getElementById("footer").innerHTML = `
+    <p>${L("이 통장은 lottery 계좌의 규칙 점검이 돌 때마다(일본 시간 화~토 아침, 월~금 밤) 자동으로 갱신됩니다.", "この通帳は、lottery 口座のルール点検が動くたび（日本時間 火〜土の朝、月〜金の夜）に自動で更新されます。")}</p>
+    <p>${L("투자 권유가 아니라 기록입니다. 실제 주문과 최종 판단은 본인이 증권사 앱에서 합니다.", "投資の勧誘ではなく記録です。実際の注文と最終判断は、本人が証券会社のアプリで行います。")}</p>`;
+}
+
+function renderNews() {
+  const safe = u => /^https:\/\//.test(u || "") ? esc(u) : "";
+  const IMP = { high: ["hot", "중요", "重要"], mid: ["", "참고", "参考"], low: ["", "소식", "話題"] };
+  // 파킹(CLIP 등)은 뺀 실제 보유 종목. 없으면 섹션 자체를 숨기고, 있으면 그 종목 뉴스만 보인다.
+  const held = new Set([...(D.positions || []).map(p => p.ticker), ...(D.failed || []).map(f => f.ticker ?? f)]);
+  document.getElementById("news-sec").style.display = held.size ? "" : "none";
+  if (!held.size) return;
+  const N = (D.news || []).filter(n => held.has(n.ticker));
+  document.getElementById("news").innerHTML = N.length ? N.map(n => {
+    const imp = IMP[n.importance] || IMP.mid;
+    const src = (n.sources || []).map(s => safe(s.link)
+      ? `<a href="${safe(s.link)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>` : `<span>${esc(s.name)}</span>`).join("");
+    return `<li>${dcell(n.date)}<div class="t">
+      <p><span class="kind ${imp[0]}">${L(imp[1], imp[2])}</span>${L(esc(n.ko), esc(n.ja))}</p>
+      ${n.why_ko ? `<p class="why">${L(esc(n.why_ko), esc(n.why_ja))}</p>` : ""}
+      ${src ? `<div class="src">${src}</div>` : ""}</div></li>`;
+  }).join("") : `<li><span class="d">—</span><div class="t mut">${L("최근 2주 동안 정리할 만한 뉴스가 없었습니다.", "この2週間、まとめるほどのニュースはありませんでした。")}</div></li>`;
+}
+
+function renderWorld() {
+  const safe = u => /^https:\/\//.test(u || "") ? esc(u) : "";
+  const AREA = { rate: ["금리", "金利"], data: ["지표", "経済指標"], index: ["증시", "株式市場"], commodity: ["원자재", "資源"],
+    fx: ["환율", "為替"], geo: ["국제", "国際情勢"], sector: ["업종", "業種"] };
+  const W = D.world, N = (W && W.items) || [];
+  document.getElementById("world-asof").innerHTML = W && W.updated ? L(`${esc(W.updated)} 정리`, `${esc(W.updated)} 時点`) : "";
+  document.getElementById("world").innerHTML = N.length ? N.map(n => {
+    const a = AREA[n.area] || ["소식", "話題"];
+    const src = (n.sources || []).map(s => safe(s.link)
+      ? `<a href="${safe(s.link)}" target="_blank" rel="noopener noreferrer">${esc(s.name)} ↗</a>` : `<span>${esc(s.name)}</span>`).join("");
+    return `<li>${dcell(n.date)}<div class="t">
+      <p><span class="kind ${n.hot ? "hot" : ""}">${L(a[0], a[1])}</span>${L(esc(n.ko), esc(n.ja))}</p>
+      ${n.why_ko ? `<p class="why">${L(esc(n.why_ko), esc(n.why_ja))}</p>` : ""}
+      ${src ? `<div class="src">${src}</div>` : ""}</div></li>`;
+  }).join("") : `<li><span class="d">—</span><div class="t mut">${L("아직 정리된 소식이 없습니다.", "まだまとめたニュースはありません。")}</div></li>`;
+}
+
+function spark(arr) {
+  const v = (arr || []).filter(x => x != null);
+  if (v.length < 2) return "";
+  const W = 110, H = 30, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const pts = v.map((y, i) => [i / (v.length - 1) * (W - 4) + 2, 3 + (hi - y) / r * (H - 6)]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+  const e = pts[pts.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="2" x2="${W - 2}" y1="${H - 1}" y2="${H - 1}" stroke="var(--rule)" stroke-width="1"/>
+    <path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><circle cx="${e[0]}" cy="${e[1]}" r="2.4" fill="var(--stamp)"/></svg>`;
+}
+
+function renderMacro(totalUsd) {
+  const M = D.macro || {};
+  const chg = (m, kind) => {
+    if (!m || m.m1 == null) return "";
+    const dv = m.value - m.m1, s = dv > 0 ? "+" : dv < 0 ? "−" : "±";
+    const txt = kind === "rate" ? `${s}${Math.abs(dv).toFixed(2)}%p` : kind === "pt" ? `${s}${Math.abs(dv).toFixed(0)}` : `${s}${Math.abs(dv / m.m1 * 100).toFixed(1)}%`;
+    return `${arrow(dv)}${txt} ${L("1개월", "1か月")}`;
+  };
+  const band = (v, cuts) => { for (const [lim, c, ko, ja] of cuts) if (v < lim) return `<span class="band ${c}">${L(ko, ja)}</span>`; return ""; };
+  const row = (m, name, code, valTxt, kind, bandHtml, about, extra = "") => `
+    <div class="mrow">
+      <div class="name">${name}<small>${code}</small></div>
+      <div class="val">${m ? `<span class="dot">${valTxt}</span><span class="chg">${chg(m, kind)}</span>` : `<span class="dot mut">—</span><span class="chg">${L("조회 실패", "取得失敗")}</span>`}</div>
+      <div class="spark">${m ? (extra || spark(m.spark)) + bandHtml : ""}</div>
+      <p class="about">${about}</p>
+    </div>`;
+  const t = M.us10y, w = M.wti, v = M.vix, j = M.usdjpy, f = M.fng;
+  const FNG = { "extreme fear": ["극단적 공포", "極度の恐怖", "hot"], fear: ["공포", "恐怖", "warn"], neutral: ["중립", "中立", ""],
+    greed: ["탐욕", "強欲", "warn"], "extreme greed": ["극단적 탐욕", "極度の強欲", "hot"] };
+  const fr = f && FNG[f.rating];
+  document.getElementById("macro").innerHTML = [
+    row(t, L("미국 국채 10년 금리", "米国債10年利回り"), "US10Y", t ? t.value.toFixed(2) + "%" : "", "rate",
+      t ? band(t.value, [[3, "calm", "낮은 편", "低め"], [4.5, "", "보통", "普通"], [99, "warn", "높은 편", "高め"]]) : "",
+      L("미국 정부가 10년 동안 돈을 빌릴 때 내는 이자로, 세계 돈값의 기준입니다. 오르면 주식(특히 성장주)에 부담이 되고 달러가 강해지는(엔저) 경향이 있습니다.",
+        "米国政府が10年間お金を借りるときの金利で、世界のお金の値段の基準です。上がると株（特に成長株）の重荷になり、ドル高（円安）になりやすい傾向があります。")),
+    row(w, L("WTI 원유", "WTI原油"), "WTI · $/bbl", w ? "$" + w.value.toFixed(2) : "", "pct",
+      w ? band(w.value, [[60, "calm", "낮은 편", "安め"], [85, "", "보통", "普通"], [999, "warn", "높은 편", "高め"]]) : "",
+      L("미국 원유 1배럴 가격. 오르면 기름값과 물가가 올라 금리 인상 걱정이 커지고, 경기에는 부담입니다.",
+        "米国原油1バレルの価格。上がるとガソリン代や物価が上がって利上げの心配が強まり、景気の重荷になります。")),
+    row(v, L("변동성 지수", "恐怖指数"), "VIX", v ? v.value.toFixed(2) : "", "pct",
+      v ? band(v.value, [[15, "calm", "평온", "落ち着き"], [25, "", "보통", "普通"], [35, "warn", "불안", "不安"], [999, "hot", "공포", "パニック"]]) : "",
+      L("앞으로 한 달 동안 미국 주식이 얼마나 출렁일지에 대한 시장의 예상. 20을 넘으면 불안, 30을 넘으면 크게 흔들리는 시기입니다. 보유 주식이 크게 빠진 날 이 숫자도 높다면 시장 전체가 흔들린 것입니다.",
+        "今後1か月で米国株がどれだけ揺れるかという市場の予想。20を超えると不安、30を超えると大きく揺れる時期です。保有株が大きく下がった日にこの数字も高ければ、市場全体が揺れたということです。")),
+    row(j, L("엔/달러 환율", "ドル円"), "USD/JPY", j ? j.value.toFixed(2) : "", "pct",
+      j ? band(j.value, [[130, "calm", "엔고", "円高"], [150, "", "보통", "普通"], [999, "warn", "엔저", "円安"]]) : "",
+      L(`1달러가 몇 엔인지. 숫자가 오르면(엔저) 달러로 가진 주식의 엔 환산 가치가 올라갑니다. 1엔 움직일 때 이 계좌는 약 <b>±¥${Math.round(totalUsd).toLocaleString("ja-JP")}</b> 변합니다.`,
+        `1ドルが何円か。数字が上がる（円安）と、ドルで持つ株の円換算の価値が上がります。1円動くとこの口座は約 <b>±¥${Math.round(totalUsd).toLocaleString("ja-JP")}</b> 変わります。`)),
+    row(f, L("공포·탐욕 지수", "Fear & Greed"), "CNN · 0–100", f ? String(Math.round(f.value)) : "", "pt",
+      fr ? `<span class="band ${fr[2]}">${L(fr[0], fr[1])}</span>` : "",
+      L("CNN이 7가지 시장 데이터로 계산한 투자자 심리(0 = 극단적 공포, 100 = 극단적 탐욕). 이 계좌의 규칙은 이 지수로 사고팔지 않습니다.",
+        "CNNが7つの市場データから計算する投資家心理（0＝極度の恐怖、100＝極度の強欲）。この口座のルールはこの指数で売買しません。"),
+      f ? `<div class="fng" aria-hidden="true"><i style="left:${Math.max(1, Math.min(99, f.value))}%"></i></div>` : ""),
+  ].join("");
+}
+
+function ruler(p) {
+  if (p.stop == null || p.overheat == null) return "";
+  const lo = Math.min(p.stop, p.close, p.entry), hi = Math.max(p.overheat, p.close, p.entry);
+  const at = v => Math.min(97, Math.max(3, (v - lo) / (hi - lo) * 100)).toFixed(2) + "%";
+  return `<div class="ruler-wrap">
+    <p class="ruler-cap">${L(`매도선까지 <b class="dot down">${pct(-p.stop_gap)}</b> · 과열선까지 <b class="dot up">${pct(p.heat_gap)}</b>`, `売却ラインまで <b class="dot down">${pct(-p.stop_gap)}</b> · 過熱ラインまで <b class="dot up">${pct(p.heat_gap)}</b>`)}</p>
+    <div class="ruler" aria-hidden="true">
+      <div class="scale"></div><span class="end l"></span><span class="end r"></span>
+      <span class="mark now" style="left:${at(p.close)}"><span>${L("지금", "いま")} ${usd(p.close)}</span></span>
+      <span class="mark entry" style="left:${at(p.entry)}"><span>${L("산 가격", "買値")} ${usd(p.entry)}</span></span>
+    </div>
+    <div class="ruler-ends"><span class="down">${L("매도선", "売却ライン")} <span class="dot">${usd(p.stop)}</span></span><span class="up" style="color:var(--amber)">${L("과열선", "過熱ライン")} <span class="dot">${usd(p.overheat)}</span></span></div>
+  </div>`;
+}
+
+function chart(p) {
+  const W = 640, H = 240, m = { l: 46, r: 64, t: 12, b: 26 };
+  const { dates, close, sma20 } = p.chart, n = dates.length;
+  const vals = close.concat(sma20, [p.stop, p.overheat]).filter(v => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * .06; lo -= pad; hi += pad;
+  const X = i => m.l + i / (n - 1) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const path = arr => arr.map((v, i) => v == null ? null : `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).map((s, i) => (i ? "L" : "M") + s).join("");
+  const step = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(step))), nice = [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= step);
+  const ticks = []; for (let v = Math.ceil(lo / nice) * nice; v <= hi; v += nice) ticks.push(v);
+  const months = []; let last = "";
+  dates.forEach((d, i) => { const k = d.slice(0, 7); if (k !== last) { if (last) months.push([i, +d.slice(5, 7)]); last = k; } });
+  const ei = dates.findIndex(d => d >= p.entry_date);
+  const T = (x, y, s, a = "start", c = "var(--ink-2)") => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="11" fill="${c}" font-family="DotGothic16, monospace">${s}</text>`;
+  const hline = (v, c, label) => v == null ? "" : `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="6 4"/>${T(W - m.r + 6, Y(v) + 4, label, "start", c)}`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.ticker} price chart">
+    ${ticks.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)" stroke-width="1" stroke-dasharray="1 3"/>${T(m.l - 8, Y(v) + 4, "$" + v.toFixed(nice < 1 ? 1 : 0), "end")}`).join("")}
+    ${months.map(([i, mo]) => `<line x1="${X(i)}" x2="${X(i)}" y1="${H - m.b}" y2="${H - m.b + 4}" stroke="var(--rule-2)"/>${T(X(i), H - 8, mo + "月", "middle")}`).join("")}
+    <line x1="${m.l}" x2="${W - m.r}" y1="${H - m.b}" y2="${H - m.b}" stroke="var(--rule-2)" stroke-width="1"/>
+    ${hline(p.overheat, "var(--amber)", usd(p.overheat))}
+    ${hline(p.stop, "var(--down)", usd(p.stop))}
+    <path d="${path(sma20)}" fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <path d="${path(close)}" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+    ${ei >= 0 ? `<circle cx="${X(ei)}" cy="${Y(p.entry)}" r="5" fill="var(--paper)" stroke="var(--stamp)" stroke-width="2.2"/>` : ""}
+    <circle cx="${X(n - 1)}" cy="${Y(close[n - 1])}" r="3.2" fill="var(--ink)"/>
+  </svg>`;
+}
+
+/* ---------- basics (static) ---------- */
+const BASICS = [
+  [L("미국 시장은 언제 열리나요?", "米国市場はいつ開いている？"), L(`
+    <ul>
+      <li>월~금, 미국 동부 시간 9:30~16:00. <b>일본 시간으로는 밤 22:30~새벽 5:00</b>(3월 둘째 일요일~11월 첫 일요일, 서머타임), 그 외 기간은 <b>23:30~6:00</b>입니다.</li>
+      <li>그래서 일본 시간 화~토 아침에 전날 미국 종가가 나옵니다. 이 통장도 그때 갱신됩니다.</li>
+      <li>정규 시간 전후의 '프리마켓·애프터마켓'도 있지만 거래가 적어 가격이 튀기 쉽습니다. 이 규칙에서는 쓰지 않습니다.</li>
+    </ul>`, `
+    <ul>
+      <li>月〜金、米国東部時間 9:30〜16:00。<b>日本時間では夜 22:30〜朝 5:00</b>（3月第2日曜〜11月第1日曜のサマータイム）、それ以外は <b>23:30〜6:00</b> です。</li>
+      <li>なので日本時間の火〜土の朝に、前日の米国の終値が出ます。この通帳もそのタイミングで更新されます。</li>
+      <li>通常時間の前後に「プレマーケット・アフターマーケット」もありますが、取引が少なく値が飛びやすいです。このルールでは使いません。</li>
+    </ul>`)],
+  [L("일본 주식과 뭐가 다른가요?", "日本株と何が違う？"), L(`
+    <ul>
+      <li><b>상한가·하한가가 없습니다.</b> 하루에 ±10~20% 움직이는 일도 있고, 실적 발표 날에는 더 큽니다.</li>
+      <li><b>1주 단위로 삽니다.</b> 일본 주식처럼 100주 단위가 아닙니다.</li>
+      <li>가격이 <b>달러</b>로 표시됩니다. 사고팔 때 엔↔달러 환전이 필요하고, 환전 수수료가 붙습니다.</li>
+    </ul>`, `
+    <ul>
+      <li><b>ストップ高・ストップ安がありません。</b> 1日で ±10〜20% 動くこともあり、決算発表の日はさらに大きく動きます。</li>
+      <li><b>1株から買えます。</b> 日本株のような100株単位ではありません。</li>
+      <li>価格は <b>ドル</b> 表示です。売買には円↔ドルの両替が必要で、為替手数料がかかります。</li>
+    </ul>`)],
+  [L("환율이 왜 중요한가요?", "なぜ為替が大事？"), L(`
+    <p>주가가 그대로여도 환율이 바뀌면 엔으로 환산한 돈이 바뀝니다.</p>
+    <ul>
+      <li><b>엔저</b>(1달러 = 150엔 → 160엔): 같은 달러가 더 많은 엔이 됨 → 엔 기준 <span class="up">이익</span></li>
+      <li><b>엔고</b>(1달러 = 160엔 → 150엔): 같은 달러가 더 적은 엔이 됨 → 엔 기준 <span class="down">손해</span></li>
+    </ul>
+    <p>맨 위의 "주가가 움직여서 / 환율이 움직여서" 칸이 이 둘을 나눠 보여줍니다.</p>`, `
+    <p>株価が変わらなくても、為替が動けば円換算のお金は変わります。</p>
+    <ul>
+      <li><b>円安</b>（1ドル＝150円→160円）：同じドルがより多くの円になる → 円建てで <span class="up">利益</span></li>
+      <li><b>円高</b>（1ドル＝160円→150円）：同じドルが少ない円になる → 円建てで <span class="down">損</span></li>
+    </ul>
+    <p>一番上の「株価の動きで／為替の動きで」の欄が、この2つを分けて表示しています。</p>`)],
+  [L("주문은 어떻게 넣나요?", "注文はどう出す？"), L(`
+    <ul>
+      <li><b>시장가</b>: 지금 나와 있는 가격에 바로 체결. 빠르지만 생각보다 비싸게 살 수 있습니다.</li>
+      <li><b>지정가</b>: "이 가격 이하로만 사겠다"고 정해 두는 주문. 미국 장은 일본 밤에 열리므로 자는 동안 체결되게 하려면 지정가가 안전합니다.</li>
+      <li>주문 수량은 이 규칙(10칸 나누기)이 계산한 숫자를 그대로 씁니다.</li>
+    </ul>`, `
+    <ul>
+      <li><b>成行</b>：いま出ている価格ですぐ約定。速いが、思ったより高く買うことがあります。</li>
+      <li><b>指値</b>：「この価格以下でだけ買う」と決めておく注文。米国市場は日本の夜に開くので、寝ている間に約定させるなら指値が安全です。</li>
+      <li>株数は、このルール（10枠に分ける）が計算した数字をそのまま使います。</li>
+    </ul>`)],
+  [L("세금은? (일본 거주 기준)", "税金は？（日本居住の場合）"), L(`
+    <ul>
+      <li>판 이익에는 <b>20.315%</b>의 세금. <b>特定口座(源泉徴収あり)</b>라면 증권사가 알아서 떼 주므로 따로 신고할 필요가 없습니다.</li>
+      <li><b>NISA</b> 계좌로 샀다면 일본 세금이 0입니다.</li>
+      <li>배당금은 미국에서 10%를 먼저 떼고, 일본에서 다시 20.315%를 뗍니다. 확정신고의 '외국세액공제'로 일부를 돌려받을 수 있습니다(NISA는 미국 10%를 돌려받을 수 없음).</li>
+      <li>자세한 것은 증권사 안내나 세무서에서 확인하세요.</li>
+    </ul>`, `
+    <ul>
+      <li>売却益には <b>20.315%</b> の税金。<b>特定口座（源泉徴収あり）</b> なら証券会社が差し引くので、自分で申告する必要はありません。</li>
+      <li><b>NISA</b> 口座で買った場合、日本の税金は0です。</li>
+      <li>配当は米国で10%が先に引かれ、日本でさらに20.315%が引かれます。確定申告の「外国税額控除」で一部を取り戻せます（NISAでは米国の10%は戻りません）。</li>
+      <li>詳しくは証券会社の案内や税務署で確認してください。</li>
+    </ul>`)],
+  [L("용어 사전", "用語集"), L(`
+    <dl class="gloss">
+      <dt>티커</dt><dd>종목의 영문 약칭. XP Inc.는 "XP". 일본 주식의 4자리 코드 같은 것.</dd>
+      <dt>종가</dt><dd>그날 장이 끝날 때의 가격. 규칙 판정은 전부 종가로 합니다.</dd>
+      <dt>20일 평균선</dt><dd>최근 20거래일(약 한 달) 종가의 평균. 주가가 이보다 너무 높으면 '과열'.</dd>
+      <dt>200일 평균선</dt><dd>최근 약 10개월의 평균. 장기 방향을 봅니다.</dd>
+      <dt>손절</dt><dd>손해를 보고 있어도 정해 둔 선에서 파는 것. 큰 손실을 막는 장치.</dd>
+      <dt>익절</dt><dd>이익이 난 상태에서 팔아 이익을 확정하는 것.</dd>
+      <dt>실적 발표</dt><dd>회사가 3개월마다 성적표(매출·이익)를 내는 날. 주가가 크게 움직입니다.</dd>
+      <dt>S&amp;P 500</dt><dd>미국 대표 500개 회사 주가지수. 이것이 200일 평균 위면 '시장 날씨 맑음'.</dd>
+    </dl>`, `
+    <dl class="gloss">
+      <dt>ティッカー</dt><dd>銘柄の英字の略称。XP Inc. は「XP」。日本株の4桁コードのようなもの。</dd>
+      <dt>終値</dt><dd>その日の取引終了時の価格。ルールの判定はすべて終値で行います。</dd>
+      <dt>20日平均線</dt><dd>直近20営業日（約1か月）の終値の平均。株価がこれより高すぎると「過熱」。</dd>
+      <dt>200日平均線</dt><dd>直近約10か月の平均。長期の方向を見ます。</dd>
+      <dt>損切り</dt><dd>損をしていても、決めたラインで売ること。大きな損を防ぐしくみ。</dd>
+      <dt>利確</dt><dd>利益が出ている状態で売り、利益を確定すること。</dd>
+      <dt>決算発表</dt><dd>会社が3か月ごとに成績表（売上・利益）を出す日。株価が大きく動きます。</dd>
+      <dt>S&amp;P 500</dt><dd>米国を代表する500社の株価指数。これが200日平均の上なら「市場の天気は晴れ」。</dd>
+    </dl>`)],
+];
+document.getElementById("basics").innerHTML = BASICS.map(([q, a], i) => `<details id="basics-${i}"><summary>${q}</summary><div class="dbody">${a}</div></details>`).join("");
+
+render();
+</script>
